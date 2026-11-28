@@ -33,7 +33,7 @@ export class PlaybackDriver {
     switch(state.commandAction){
       case 'LOAD':load();break;
       case 'PLAY':api.playVideo();break;
-      case 'PAUSE':api.pauseVideo();break;
+      case 'PAUSE':this.endedArmed=false;api.pauseVideo();break;
       case 'STOP':this.endedArmed=false;this.canReportProgress=false;api.stopVideo();break;
       case 'REPLAY':this.endedArmed=false;api.seekTo(0,true);api.playVideo();break;
       case 'SEEK':api.seekTo(state.requestedPositionSeconds??0,true);break;
@@ -50,12 +50,11 @@ export class PlaybackDriver {
       this.waitingForTransition=false;
     }
     if(code===0){
-      if(this.desired==='STOPPED')return {state:'IDLE',item:this.current};
-      if(!this.endedArmed||this.desired!=='PLAYING')return null;
+      if(!this.endedArmed)return this.desired==='STOPPED'?{state:'IDLE',item:this.current}:null;
       this.endedArmed=false;this.canReportProgress=false;
     }
     if(code===1){this.endedArmed=true;this.canReportProgress=true;}
-    if(code===2||code===5)this.canReportProgress=false;
+    if(code===2||code===5){this.canReportProgress=false;this.endedArmed=false;}
     const states:Record<number,PlayerStatus>={'-1':this.desired==='STOPPED'?'IDLE':'LOADING',0:'ENDED',1:'PLAYING',2:'PAUSED',3:'BUFFERING',5:'PAUSED'};
     return states[code]?{state:states[code],item:this.current}:null;
   }

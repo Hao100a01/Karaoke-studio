@@ -21,9 +21,9 @@
 
 Chỉ lưu metadata cần thiết với thời điểm fetch. Thiết kế refresh/xóa dữ liệu API chưa được ủy quyền trong tối đa 30 ngày; không sao lưu video/audio. Favorites và lịch sử chọn bài là dữ liệu ứng dụng, cần xóa được; không trình bày như dữ liệu tương tác YouTube. Cung cấp điều khoản, privacy policy và thông báo dữ liệu gửi qua embedded player trước phát hành. [Developer Policies](https://developers.google.com/youtube/terms/developer-policies)
 
-Foundation đã bổ sung loại title/channel/thumbnail/duration theo ngưỡng29ngày, tính tuổi từ bản ghi queue/library/history và không reset tuổi khi restore. Đây là biện pháp bảo thủ, chưa phải đầy đủ provenance API/user-authored hoặc chính sách retention đã audit. Giữ videoId/local selection không được xem là miễn trừ chung cho ID lấy từ API. Trước release cần phân biệt nguồn và fetchedAt rõ ràng, xử lý ID API-derived, refresh/delete đồng nhất mọi bản sao và backup. OAuth/authorized-data exceptions không áp dụng tự động cho public metadata của MVP.
+Foundation đã bổ sung loại title/channel/thumbnail/duration theo ngưỡng 29 ngày, tính tuổi từ bản ghi queue/library/history và không reset tuổi khi restore. Đây là biện pháp bảo thủ, chưa phải đầy đủ provenance API/user-authored hoặc chính sách retention đã audit. Giữ videoId/local selection không được xem là miễn trừ chung cho ID lấy từ API. Trước release cần phân biệt nguồn và fetchedAt rõ ràng, xử lý ID API-derived, refresh/delete đồng nhất mọi bản sao và backup. OAuth/authorized-data exceptions không áp dụng tự động cho public metadata của MVP.
 
-Policy yêu cầu mã hóa truyền tải tiêu chuẩn; HTTP LAN hiện tại vẫn là giới hạn trước release, dù chỉ dùng mạng tin cậy. `npm audit --omit=dev` báo0production vulnerabilities không thay việc kiểm tra TLS/auth/IPC và privacy.
+Policy yêu cầu mã hóa truyền tải tiêu chuẩn; HTTP LAN hiện tại vẫn là giới hạn trước release, dù chỉ dùng mạng tin cậy. Full npm audit sau vá minimatch báo 0 vulnerabilities trên 515 dependencies, không thay kiểm tra TLS/auth/IPC và privacy.
 
 ## Điểm chặn release
 

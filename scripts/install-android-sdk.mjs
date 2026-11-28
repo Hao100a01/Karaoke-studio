@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+if(!process.argv.includes('--accept-reviewed-license'))throw new Error('Đọc apps/android/ANDROID-SDK-LICENSE.txt và thêm --accept-reviewed-license chỉ khi bạn đồng ý thỏa thuận này.');
 const sdk='D:/atfuta-karaoke-sdk';
 const java=resolve('.local-tools/jdk/jdk-17.0.21.1+2/bin/java.exe');
 const agreement=(await readFile('apps/android/ANDROID-SDK-LICENSE.txt','utf8')).split('--- SOURCE REFERENCE')[0].trim();
@@ -17,7 +18,7 @@ function output(data){
   const licenses=[...buffer.matchAll(/License\s+([A-Za-z0-9_-]+):/g)];
   const id=licenses.at(-1)?.[1];
   if(id==='android-sdk-license'&&!accepted&&normalize(buffer).includes(normalize(agreement))){
-    // Explicit user acceptance recorded in this chat on 2026-11-28. No other licenses accepted.
+    // The caller explicitly approved this reviewed agreement. No other licenses accepted.
     child.stdin.write('y\n');accepted=true;buffer='';
   }else{unexpected=true;child.stdin.end('n\n');console.error('Stopped: agreement differs from the one approved by the user.');}
 }

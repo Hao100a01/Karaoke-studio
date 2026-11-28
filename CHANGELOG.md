@@ -1,23 +1,16 @@
 # Changelog
 
-## Unreleased — 28/11/2026
+## 0.1.0 development — 28/11/2026
 
-- Khởi động ATFUTA Karaoke Studio theo master prompt.
-- Thêm PRD, architecture, roadmap, ADR, quy tắc ownership, threat model và tiêu chí nghiệm thu.
-- Ghi rõ cổng khả thi YouTube/Electron và các hạng mục chưa được xác minh.
-- PoC và foundation đang được triển khai; chưa phát hành v1.0.0.
-- Thêm Electron Host 0.1.0, backend Fastify/Socket.IO/SQLite và source Flutter remote.
-- Typecheck/build và 12 backend integration tests PASS; smoke test Electron thật quan sát PLAYING, âm thanh chưa xác minh.
-- Android APK, search bằng key thật, HDMI/LAN vật lý và clean-machine install chưa nghiệm thu.
-- Backend mở rộng20tests PASS: batch/priority/play-now, fair queue, sessions, thư viện, JSON backup/restore và loại metadata cũ.
-- Thêm protocol chuẩn, JSON Schema/Dart DTO/OpenAPI một phần và phân biệt player command với observed state.
-- Electron smoke mở rộng quan sát progress>=3giây; audio còn NOT_VERIFIED.
-- Thêm luồng không cần key: mở tìm kiếm YouTube chính thức trong trình duyệt rồi dán URL/ID, không scrape.
-- Thêm UI library/favorites/playlists/session/fair queue và hộp thoại backup/restore.
-- Root suite 23 tests PASS, typecheck và protocol check PASS; source mới nhất đang chạy lại native test và đóng gói Windows 0.1.0.
-- Root suite mới27tests PASS; Electron source Eb5UfE xác minh restore cùng item về PAUSED, không autoplay. Bản Windows cuối đang rebuild/retest; portable runtime và clean install chưa xác minh.
-- Bootstrap Flutter3.50.1/Dart3.14, JDK17/Android command-line tools cục bộ; kiểm tra analyzer/tests/SDK/licenses đang thực hiện, chưa tuyên bố APK.
-- Android pub get/analyzer/8unit-widget tests PASS; SDK license chưa accept và SDK path đang chặn APK build.
-- Root29tests PASS, typecheck/build/protocolcheck PASS; audit0production vulnerabilities sau bonjour-service.
-- Packaged EXE YdhLDS PASS8checks, gồm cấp/thu hồi Admin ngay và restore PAUSED; audio/HDMI/LAN vật lý chưa nghiệm thu.
-- Người dùng chấp nhận riêng android-sdk-license; SDK portable D:/atfuta-karaoke-sdk đang cài để build APK. NSIS/portable Windows cuối đang rebuild.
+- Thêm Electron Host, Fastify/Socket.IO/SQLite và Flutter Android Remote; giao diện tiếng Việt.
+- Thêm luồng chọn bài không cần API key: mở YouTube chính thức trong trình duyệt rồi dán URL/ID, không scrape. Data API search trong ứng dụng vẫn tùy chọn cấu hình key.
+- Thêm queue bền vững với revision, transaction, idempotency, batch/priority/play-now và standard/fair mode.
+- Thêm Guest/Admin bền vững, Host cấp/thu hồi quyền có hiệu lực server ngay; player tách command khỏi observed state.
+- Thêm UI favorites/playlists/history/session, backup/restore JSON có xác nhận; restore không autoplay.
+- Sửa auto next sau thao tác Play trực tiếp và Android đồng bộ để bỏ response HTTP/connection cũ; có regression tests.
+- Thêm schema chuẩn, JSON Schema, Dart DTO sinh tự động và OpenAPI một phần; PRD, kiến trúc, ADR, threat model, hướng dẫn và ma trận nghiệm thu.
+- Root 30 tests PASS; typecheck/build/protocol check PASS. Packaged EXE cuối YyeVNI PASS 8 checks, quan sát YouTube PLAYING/progress ít nhất 3 giây và restore PAUSED.
+- Android analyzer không issue, 10 tests và APK debug cuối build PASS; package/chữ ký Android Debug đã xác minh, chưa chạy trên thiết bị.
+- Vá minimatch trong công cụ build; full npm audit báo 0 vulnerabilities trên 515 dependencies. Windows đóng gói lại thành công.
+- Bàn giao NSIS installer, portable x64 và Android development APK thật, có manifest SHA-256. Đây chưa phải production 1.0.0.
+- Âm thanh, Android QR/camera/LAN/reconnect trên thiết bị, 10 điện thoại LAN, HDMI, clean install và direct portable runtime còn NOT_VERIFIED. Auth refresh, session stats, OpenAPI đầy đủ và metadata provenance còn mở.

@@ -33,8 +33,8 @@ Vào **Kết nối & cài đặt → Sao lưu & khôi phục**. **Lưu backup** 
 
 ## Kết nối Android và màn hình phụ
 
-Máy tính/điện thoại cần cùng Wi-Fi tin cậy. Trong **Kết nối & cài đặt**, chọn địa chỉ LAN đúng và tạo QR một lần, hiệu lực hai phút, mỗi thiết bị một QR. Android source đã qua analyzer và8unit/widget tests; SDK portable đang cài sau khi người dùng chấp nhận riêng license chuẩn, APK chưa có kết quả cuối. Xem [trạng thái Android](../../apps/android/README.md). Không coi hướng dẫn này là bằng chứng kết nối vật lý đã PASS.
+Máy tính/điện thoại cần cùng Wi-Fi tin cậy. Trong **Kết nối & cài đặt**, chọn địa chỉ LAN đúng và tạo QR một lần, hiệu lực hai phút, mỗi thiết bị một QR. Đã có Android development APK cuối build thành công, analyzer và 10 tests PASS. Xem [cài Android APK](ANDROID-INSTALL.md) và [trạng thái source](../../apps/android/README.md). Chưa kiểm tra kết nối trên điện thoại thật.
 
-Source Android cũng đã có **Tìm trên YouTube** qua trình duyệt/ứng dụng ngoài và dán URL/ID để thêm qua Host khi không có key. Chưa build/kiểm thử native trên thiết bị; không tự thêm bài chỉ vì nhận liên kết chia sẻ.
+Android đã có **Tìm trên YouTube** qua trình duyệt/ứng dụng ngoài và dán URL/ID để thêm qua Host khi không có key. APK đã build nhưng chưa chạy trên thiết bị thật; không tự thêm bài chỉ vì nhận liên kết chia sẻ.
 
 Chọn màn hình xuất video rồi mở màn hình karaoke. Chỉ một player phát; cửa sổ điều khiển không tạo âm thanh thứ hai. HDMI/hotplug trên thiết bị thật chưa được nghiệm thu. HTTP LAN hiện chưa mã hóa, chỉ dùng mạng riêng tin cậy; không mở cổng router.

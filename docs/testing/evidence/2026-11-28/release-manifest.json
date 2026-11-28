@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "createdAt": "2026-11-28T07:29:03.442Z",
+  "channel": "development",
+  "productionReady": false,
+  "mainBundleSha256": "5189ba01793a981c48eced078a284f5f96c46627f7df5a5bfe758e60e70145ce",
+  "packagedMainMatchesBuild": true,
+  "packagedRendererMatchesBuild": true,
+  "artifacts": [
+    {
+      "name": "ATFUTA-Karaoke-Remote-v0.1.0-development.apk",
+      "bytes": 202016385,
+      "sha256": "bac13fd001b43d1634413f3ffc1dc7a401a79a6e2de5eb726ea590dc6a47fc6e"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Portable-v0.1.0-x64.exe",
+      "bytes": 113678505,
+      "sha256": "e485a3298efbdcbe47a6b1232563c65cb434e164061622a9cecd0401d959de0f"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Setup-v0.1.0-x64.exe",
+      "bytes": 126174171,
+      "sha256": "98f2b344df87d93a4f12639409d70f694a977cddd168f321442b8253c28cb5b0"
+    }
+  ]
+}

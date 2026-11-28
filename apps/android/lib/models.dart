@@ -108,17 +108,18 @@ class QueueItem {
 }
 
 class RoomSnapshot {
-  const RoomSnapshot({this.revision = 0, this.queue = const [],
+  const RoomSnapshot({this.stateVersion, this.revision = 0, this.queue = const [],
     this.player = const WirePlayerState(state: 'IDLE', current: null,
       positionSeconds: 0, durationSeconds: 0, volume: 50, muted: false,
       commandId: '', commandAction: 'NONE', desiredState: 'IDLE'), this.devices = const []});
   final int revision;
+  final int? stateVersion;
   final List<QueueItem> queue;
   final WirePlayerState player;
   final List<WireDeviceState> devices;
   factory RoomSnapshot.fromJson(Json json) => RoomSnapshot.fromWire(WireServerState.fromJson(json));
   factory RoomSnapshot.fromWire(WireServerState wire) => RoomSnapshot(
-    revision: wire.revision,
+    stateVersion: wire.stateVersion, revision: wire.revision,
     queue: wire.queue.map(QueueItem.fromWire).toList(growable: false),
     player: wire.player, devices: wire.devices,
   );

@@ -12,8 +12,10 @@ Hệ thống karaoke Windows Host và Android Remote qua LAN, giao diện tiến
 - [Quy trình kiểm chứng YouTube](docs/testing/YOUTUBE-FEASIBILITY.md)
 - [Chuẩn bị YouTube API](docs/user-guide/YOUTUBE-SETUP.md)
 - [Bắt đầu không cần API Key](docs/user-guide/QUICKSTART.md)
+- [Cài Android development APK](docs/user-guide/ANDROID-INSTALL.md)
 - [Ma trận nghiệm thu](docs/testing/ACCEPTANCE.md) và [mô hình đe dọa](docs/security/THREAT-MODEL.md)
 - [Bằng chứng kiểm thử 28/11/2026](docs/testing/EVIDENCE-2026-11-28.md)
+- [Release notes bản phát triển 0.1.0 và hash artifacts](docs/releases/0.1.0.md)
 - [Quy tắc phát triển và ownership](AGENTS.md)
 - [API hiện tại](docs/api/README.md) và [design system đang triển khai](docs/ui-ux/DESIGN-SYSTEM.md)
 
@@ -43,7 +45,7 @@ node .local-tools/npm/package/bin/npm-cli.js start
 
 `npm run test:desktop` chạy Playwright trên Electron thật, tạo kết quả JSON và ảnh trong `artifacts/desktop-*`. Kiểm thử này cần GUI/Internet để thử YouTube; kết quả có giới hạn được ghi rõ. `npm run package:win` tạo NSIS/portable x64 trong `releases` sau build, cần tải công cụ đóng gói lần đầu. Có script không đồng nghĩa artifact đã được tạo hoặc cài thử.
 
-Android: xem [hướng dẫn Flutter](apps/android/README.md). Đã bootstrap Flutter/Dart/JDK/AndroidCLI; pub get, analyzer và8tests PASS. Người dùng đã chấp nhận riêng android-sdk-license; SDK portable không dấu cách đang cài. Chưa có kết quả APK hoặc kiểm tra thiết bị thật.
+Android: đã có [development APK thật](releases/ATFUTA-Karaoke-Remote-v0.1.0-development.apk) cho Android 7.0 trở lên, chữ ký Android Debug đã xác minh. Analyzer và 10 tests PASS; **chưa chạy APK trên thiết bị thật**. Xem [cách cài](docs/user-guide/ANDROID-INSTALL.md) hoặc [build từ source](apps/android/README.md).
 
 ## Dùng ngay khi chưa có API Key
 
@@ -53,7 +55,7 @@ Desktop đã có UI thư viện/yêu thích/playlist, phiên karaoke, standard/f
 
 ## Kết quả kiểm tra đã có
 
-Typecheck/build/protocol check PASS; bộ test có29tests PASS, gồm10socket loopback. Packaged EXE smoke test PASS8checks: URL không key, PLAYING/progress>=3giây, restore PAUSED, UI library/session và cấp/thu hồi Admin; **âm thanh chưa xác minh**. NSIS/portable cuối đang rebuild; portable launch trực tiếp chưa xác minh. Search Data API bằng key thật, Android vật lý, LAN, HDMI và clean-machine install còn NOT_VERIFIED. Xem [báo cáo](PROGRESS.md) để biết phạm vi và bằng chứng.
+Typecheck/build/protocol check PASS. Root suite có 30 tests PASS trong khoảng 1,44 giây; source native O3WkKa và packaged EXE cuối YyeVNI cùng PASS 8 checks. Android analyzer, 10 tests và debug APK build PASS; chữ ký/package đã xác minh. Audit đầy đủ sau vá minimatch: 0 vulnerabilities trên 515 dependencies; Windows đóng gói lại thành công. Âm thanh, portable launch trực tiếp, search Data API bằng key thật, Android vật lý, LAN, HDMI và clean-machine install còn NOT_VERIFIED. Xem [báo cáo](PROGRESS.md).
 
 ## Giới hạn sử dụng
 
@@ -61,4 +63,4 @@ Không tải xuống video/audio, bỏ quảng cáo hoặc che khuất player Yo
 
 MVP LAN nếu dùng HTTP chỉ phù hợp mạng Wi-Fi tin cậy, vì token có thể bị nghe lén. Không expose Host ra Internet và không tự mở cổng router/firewall. Không đưa key vào source, Android, QR hoặc log.
 
-Đã build Windows installer/portable bản phát triển 0.1.0; đang đóng gói lại source mới nhất và kiểm tra native. Chưa nghiệm thu clean-machine install. Chưa có Android APK. Không đổi tên file placeholder thành artifact phát hành.
+Windows installer/portable và Android development APK 0.1.0 cuối đã có trong releases, kèm manifest SHA-256. Packaged Windows executable đã được kiểm thử. Chưa nghiệm thu clean-machine install, direct portable runtime hoặc chạy APK trên điện thoại. Đây là bản phát triển 0.1.0, chưa phải production 1.0.0. Xem [artifacts/hash](docs/releases/0.1.0.md).

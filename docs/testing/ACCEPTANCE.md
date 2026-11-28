@@ -1,6 +1,6 @@
 # Ma trận nghiệm thu 1.0.0
 
-Trạng thái ban đầu: mọi tiêu chí sản phẩm **NOT_VERIFIED** cho đến khi có kết quả thực nghiệm tương ứng. Unit/integration test foundation không tự nghiệm thu thiết bị, YouTube hoặc installer.
+Ma trận này đánh giá sản phẩm đầy đủ, khác các kiểm tra phần mềm đã PASS trong [báo cáo evidence](EVIDENCE-2026-11-28.md). Unit/integration test không tự nghiệm thu thiết bị, âm thanh hoặc cài installer trên máy sạch.
 
 | ID | Tiêu chí | Bằng chứng cần lưu | Trạng thái |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Trạng thái ban đầu: mọi tiêu chí sản phẩm **NOT_VERIFIED** cho đ�
 | A17 | Không lộ API key | Review bundle/log/network/QR/backup | NOT_VERIFIED |
 | A18 | Video không cho phát | Lỗi thực tế, thông báo và chính sách skip | NOT_VERIFIED |
 | A19 | Không lỗi nghiêm trọng | Báo cáo test bắt buộc, bugs đóng | NOT_VERIFIED |
-| A20 | Installer và APK thật | Artifacts, hash, build log, install test | NOT_VERIFIED |
+| A20 | Installer và APK thật | Cả 3 artifacts thật đã build/hash; APK debug signing/package verified, packaged EXE 8 checks PASS | PASS cho artifacts development; install/device NOT_VERIFIED |
 
 ## Cách đo realtime
 

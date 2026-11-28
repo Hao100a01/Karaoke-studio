@@ -19,4 +19,4 @@ Desktop dùng sidebar220px, nội dung linh hoạt, queue330px và transport100p
 
 React/Tailwind đang dùng trong foundation; icon Lucide đồng nhất. **shadcn/ui chưa tích hợp**, không tuyên bố đang sử dụng. Giao diện hiện kiểm thử ở screenshot smoke test desktop; text scaling, keyboard toàn luồng, contrast audit, màn hình cảm ứng, tablet và TV vật lý còn NOT_VERIFIED.
 
-Android dùng Material dark controls/SafeArea và button48dp theo source; chưa render/analyze bằng Flutter. Cần thống nhất visual tokens sau khi Android build được, không suy luận ảnh desktop chứng minh Android UI.
+Android dùng Material dark controls, SafeArea và button 48 dp. Flutter analyzer, 10 unit/widget tests và debug APK build đã PASS; chưa render/kiểm thử trên điện thoại thật. Cần tiếp tục kiểm tra visual tokens, contrast/text scaling và màn hình nhỏ; ảnh desktop không chứng minh Android UI.

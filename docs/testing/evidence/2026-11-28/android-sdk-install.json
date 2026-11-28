@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-28T07:07:11.903Z",
+  "sdk": "D:/atfuta-karaoke-sdk",
+  "packages": [
+    "platform-tools",
+    "platforms;android-36",
+    "build-tools;36.0.0",
+    "ndk;28.2.13676358"
+  ],
+  "acceptedLicense": "android-sdk-license",
+  "unexpectedLicense": false,
+  "exitCode": 0
+}

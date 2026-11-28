@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-28T07:28:12.748Z",
+  "apk": "D:\\karaoke atfuta\\apps\\android\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+  "bytes": 202016385,
+  "sha256": "bac13fd001b43d1634413f3ffc1dc7a401a79a6e2de5eb726ea590dc6a47fc6e",
+  "zipEntries": 146,
+  "flutterLibraries": [
+    "lib/arm64-v8a/libflutter.so",
+    "lib/armeabi-v7a/libflutter.so",
+    "lib/x86_64/libflutter.so"
+  ],
+  "manifestAndDexPresent": true,
+  "packageIdVerified": true,
+  "signingVerified": true,
+  "signingMode": "Android Debug",
+  "productionRelease": false,
+  "deviceExecution": "NOT_VERIFIED"
+}

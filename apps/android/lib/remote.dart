@@ -31,6 +31,7 @@ class RemoteState {
 }
 
 class RemoteController extends Notifier<RemoteState> {
+  RemoteController({Dio? api}) : _api = api;
   static const _storageKey = 'atfuta.connection.v1';
   final _storage = const FlutterSecureStorage();
   final _random = Random.secure();
@@ -118,16 +119,24 @@ class RemoteController extends Notifier<RemoteState> {
   Future<void> sync() async {
     final api = _api;
     if (api == null) return;
+    final connection = state.connection;
+    bool isCurrentConnection() => !_disposed && identical(api, _api) &&
+      identical(connection, state.connection);
     try {
       final response = await api.get<Json>('/state');
-      if (_disposed || api != _api) return;
+      if (!isCurrentConnection()) return;
       final snapshot = RoomSnapshot.fromJson(response.data!);
-      // A slow older fetch cannot overwrite a newer committed queue revision.
-      if (snapshot.revision >= state.snapshot.revision) state = state.copy(snapshot: snapshot);
+      final previous = state.snapshot;
+      if (snapshot.revision < previous.revision) return;
+      // Device roles and player state can change without a queue revision change.
+      final previousVersion = previous.stateVersion;
+      if (previousVersion != null &&
+          (snapshot.stateVersion == null || snapshot.stateVersion! < previousVersion)) return;
+      state = state.copy(snapshot: snapshot);
     } on DioException catch (error) {
-      if (!_disposed && api == _api) state = state.copy(error: _message(error));
+      if (isCurrentConnection()) state = state.copy(error: _message(error));
     } catch (_) {
-      if (!_disposed && api == _api) state = state.copy(error: 'Máy chủ trả dữ liệu không tương thích.');
+      if (isCurrentConnection()) state = state.copy(error: 'Máy chủ trả dữ liệu không tương thích.');
     }
   }
 

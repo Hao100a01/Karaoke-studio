@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-28T07:28:17.689Z",
+  "runtime": {
+    "electron": "45.5.0",
+    "node": "24.22.3",
+    "chrome": "156.0.8078.109"
+  },
+  "checks": [
+    "Control opens with authenticated Socket.IO and no player iframe",
+    "No-key YouTube URL parsed and persisted through real REST API into queue",
+    "Separate sandboxed playback window opens",
+    "Real YouTube playback progress >=3 seconds reported to backend",
+    "Restoring backup while same queue item plays cues PAUSED without autoplay",
+    "Favorites, playlist and session create through real UI and API",
+    "Host grants device management role and revokes player rights immediately",
+    "Settings and screen selection visible"
+  ],
+  "youtube": {
+    "status": "PLAYING_AND_PROGRESS_OBSERVED_AUDIO_NOT_VERIFIED",
+    "message": "PLAYING",
+    "diagnostics": [
+      {
+        "at": "2026-11-28T07:28:18.860Z",
+        "type": "ready",
+        "detail": "http://127.0.0.1:53116"
+      },
+      {
+        "at": "2026-11-28T07:28:18.964Z",
+        "type": "state",
+        "detail": "LOADING"
+      },
+      {
+        "at": "2026-11-28T07:28:18.974Z",
+        "type": "state",
+        "detail": "BUFFERING"
+      },
+      {
+        "at": "2026-11-28T07:28:21.226Z",
+        "type": "state",
+        "detail": "PLAYING"
+      }
+    ]
+  },
+  "errors": [],
+  "playerIframeCount": 1
+}

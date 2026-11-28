@@ -1,0 +1,101 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:atfuta_remote/models.dart';
+import 'package:atfuta_remote/remote.dart';
+
+const _connection = SavedConnection('http://192.168.1.2:3210', 'test-token', 'Lan', 'device-1', 'guest');
+
+class _ConnectedController extends RemoteController {
+  _ConnectedController(Dio api) : super(api: api);
+  @override
+  RemoteState build() {
+    super.build();
+    return const RemoteState(connection: _connection, connected: true);
+  }
+}
+
+class _ControlledAdapter implements HttpClientAdapter {
+  final requests = <Completer<ResponseBody>>[];
+  final _waiters = <int, Completer<void>>{};
+
+  Future<void> waitForCount(int count) => requests.length >= count
+    ? Future<void>.value() : (_waiters[count] ??= Completer<void>()).future;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream,
+      Future<void>? cancelFuture) {
+    final response = Completer<ResponseBody>();
+    requests.add(response);
+    _waiters.remove(requests.length)?.complete();
+    return response.future;
+  }
+  void complete(int index, Json payload) => requests[index].complete(ResponseBody.fromString(
+    jsonEncode(payload), 200, headers: {Headers.contentTypeHeader: [Headers.jsonContentType]}));
+  @override
+  void close({bool force = false}) {}
+}
+
+Json _snapshot(int version, int revision, String role, String itemId) => {
+  'stateVersion': version, 'revision': revision,
+  'player': {'state': 'IDLE', 'current': null, 'positionSeconds': 0,
+    'durationSeconds': 0, 'volume': 50, 'muted': false, 'commandId': '',
+    'commandAction': 'NONE', 'desiredState': 'IDLE'},
+  'devices': [{'id': 'device-1', 'name': 'Lan', 'deviceName': 'Android',
+    'connectedAt': '', 'blocked': false, 'role': role, 'online': true}],
+  'queue': [{'id': itemId, 'videoId': 'M7lc1UVf-VE', 'title': itemId,
+    'channel': '', 'thumbnail': '', 'durationSeconds': 0,
+    'deviceId': 'device-1', 'requestedBy': 'Lan', 'addedAt': ''}],
+};
+
+void main() {
+  test('late HTTP state cannot restore old queue or regrant a revoked role', () async {
+    final adapter = _ControlledAdapter();
+    final api = Dio(BaseOptions(baseUrl: _connection.baseUrl))..httpClientAdapter = adapter;
+    final container = ProviderContainer(overrides: [
+      remoteProvider.overrideWith(() => _ConnectedController(api)),
+    ]);
+    addTearDown(container.dispose);
+    final controller = container.read(remoteProvider.notifier);
+    final older = controller.sync();
+    final newer = controller.sync();
+    await adapter.waitForCount(2);
+    adapter.complete(1, _snapshot(21, 7, 'guest', 'new-item'));
+    await newer;
+    adapter.complete(0, _snapshot(20, 7, 'admin', 'old-item'));
+    await older;
+    final state = container.read(remoteProvider);
+    expect(state.snapshot.stateVersion, 21);
+    expect(state.snapshot.queue.single.id, 'new-item');
+    expect(state.currentRole, 'guest');
+    expect(state.canControl, isFalse);
+
+    final lowerRevision = controller.sync();
+    await adapter.waitForCount(3);
+    adapter.complete(2, _snapshot(22, 6, 'admin', 'older-revision-item'));
+    await lowerRevision;
+    expect(container.read(remoteProvider).snapshot.queue.single.id, 'new-item');
+    expect(container.read(remoteProvider).currentRole, 'guest');
+  });
+
+  test('pending state from a disposed controller cannot mutate a replacement connection', () async {
+    final adapter = _ControlledAdapter();
+    final container = ProviderContainer(overrides: [remoteProvider.overrideWith(() {
+      final api = Dio(BaseOptions(baseUrl: _connection.baseUrl))..httpClientAdapter = adapter;
+      return _ConnectedController(api);
+    })]);
+    addTearDown(container.dispose);
+    final pending = container.read(remoteProvider.notifier).sync();
+    await adapter.waitForCount(1);
+    container.invalidate(remoteProvider);
+    final replacement = container.read(remoteProvider);
+    adapter.complete(0, _snapshot(30, 8, 'admin', 'old-connection-item'));
+    await pending;
+    expect(container.read(remoteProvider), same(replacement));
+    expect(container.read(remoteProvider).snapshot.queue, isEmpty);
+    expect(container.read(remoteProvider).canControl, isFalse);
+  });
+}

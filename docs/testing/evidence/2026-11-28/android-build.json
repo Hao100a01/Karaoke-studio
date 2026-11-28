@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-11-28T07:27:15.783Z",
+  "completedAt": "2026-11-28T07:27:34.305Z",
+  "exitCode": 0,
+  "mode": "debug",
+  "sdkRoot": "D:/atfuta-karaoke-sdk",
+  "javaHome": "D:\\karaoke atfuta\\.local-tools\\jdk\\jdk-17.0.21.1+2",
+  "flutterRoot": "D:\\karaoke atfuta\\.local-tools\\flutter",
+  "apk": "D:\\karaoke atfuta\\apps\\android\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+  "apkBytes": 202016385,
+  "lockfilePresent": true
+}

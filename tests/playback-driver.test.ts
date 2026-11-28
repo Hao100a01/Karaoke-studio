@@ -28,3 +28,12 @@ test('stale callbacks and duplicate ended cannot skip a newly loaded same-video 
   expect(driver.observe(0,0,song.videoId)?.item.id).toBe('queue-b');
   expect(driver.observe(0,0,song.videoId)).toBeNull();
 });
+test('explicit player controls can resume a paused track and still auto-next at its real end',()=>{
+  const driver=new PlaybackDriver(),api=adapter();
+  driver.apply(state({desiredState:'PAUSED'}),api);
+  expect(driver.observe(5,5,song.videoId)?.state).toBe('PAUSED');
+  // A person presses the visible YouTube player play control; no new host command is sent.
+  expect(driver.observe(1,1,song.videoId)?.state).toBe('PLAYING');
+  expect(driver.observe(0,0,song.videoId)?.state).toBe('ENDED');
+  expect(driver.observe(0,0,song.videoId)).toBeNull();
+});

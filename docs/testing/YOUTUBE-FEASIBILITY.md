@@ -26,10 +26,10 @@ Ngày nghiên cứu: 28/11/2026. Kết luận hiện tại: **đã quan sát PLA
 |---|---|
 | Revision / build | Source 0.1.0, Vite build PASS; xem results JSON |
 | Windows / Electron / Chromium | Windows hiện tại, Electron45.5.0 / Chromium156.0.8078.109 |
-| Origin / referrer policy | Runtime ready origin `http://127.0.0.1:50540`; policy strict-origin-when-cross-origin của PoC |
-| Video ID / thời điểm | M7lc1UVf-VE, 28/11/2026 02:15 UTC |
+| Origin / referrer policy | Runtime ready origin `http://127.0.0.1:53116`; policy strict-origin-when-cross-origin |
+| Video ID / thời điểm | M7lc1UVf-VE, 28/11/2026 07:28 UTC |
 | onReady | Quan sát trong Electron thật |
-| PLAYING + progress + audio | PLAYING và progress>=3giây quan sát; audio NOT_VERIFIED |
+| PLAYING + progress + audio | PLAYING và progress ít nhất 3 giây quan sát; audio NOT_VERIFIED |
 | Pause / seek / volume | NOT_VERIFIED |
 | ENDED → bài kế tiếp | NOT_VERIFIED |
 | Error / autoplay blocked | NOT_VERIFIED |
@@ -37,4 +37,4 @@ Ngày nghiên cứu: 28/11/2026. Kết luận hiện tại: **đã quan sát PLA
 
 Không ghi PASS dựa trên HTTP 200 của iframe_api, screenshot trang hoặc unit test mock.
 
-Bằng chứng source mới: [results JSON](../../artifacts/desktop-Eb5UfE/results.json), ảnh cùng thư mục. `errors: []`, `playerIframeCount: 1`, progress>=3giây và restore cùng item về PAUSED; đây là smoke test ứng dụng thực, chưa phải nghiệm thu toàn bộ nội dung/điều khiển/âm thanh hay installer clean-machine. Xem [phân biệt source/packaged/portable](EVIDENCE-2026-11-28.md).
+Bằng chứng packaged EXE cuối: [results JSON](../../artifacts/desktop-YyeVNI/results.json), ảnh cùng thư mục. `errors: []`, `playerIframeCount: 1`, progress ít nhất 3 giây và restore cùng item về PAUSED; đây là smoke test ứng dụng thực, chưa phải nghiệm thu toàn bộ nội dung/điều khiển/âm thanh hay installer clean-machine. Xem [phân biệt source/packaged/portable](EVIDENCE-2026-11-28.md).
