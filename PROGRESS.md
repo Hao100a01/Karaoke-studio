@@ -1,6 +1,16 @@
 # Tiến độ và bằng chứng
 
-Ngày: 28/11/2026. Bản hiện tại: **development 0.2.0**, chưa hoàn thành production 1.0.0.
+Ngày: 28/11/2026. Bản hiện tại: **development 0.3.0**, chưa hoàn thành production 1.0.0.
+
+## Luồng chọn bài 0.3.0
+
+Đã gỡ Data API/provider/key khỏi luồng sản phẩm. Windows và Android chạm một video trong kết quả YouTube để tự thêm rồi đóng trình chọn sau xác nhận của Host. Chống sự kiện URL trùng; lỗi giữ cửa sổ mở để thử lại. oEmbed chỉ lấy tên của video đã chọn.
+
+Root 37 tests/typecheck/protocol/build PASS. Android analyzer không issue, 23 tests, APK native build/signature/DEX PASS. Windows source bấm kết quả thật “SÓNG GIÓ KARAOKE” PASS: đúng một queue item, có tên, picker đóng, không tải document /watch và không đổi playback. [Release 0.3.0](docs/releases/0.3.0.md) và [báo cáo lưu cùng source](docs/testing/evidence/0.3.0/).
+
+Các kết quả 0.2.0 bên dưới giữ lại làm lịch sử; Android 11 thật/camera/LAN/audio/HDMI vẫn NOT_VERIFIED.
+
+Windows 0.3 đóng gói cuối PASS 3 checks chọn bài thật/mã phòng và 8 checks playback/library/backup/permissions; progress numeric 4.83915094468689 giây. Portable/Setup/APK và manifest SHA256 đã tạo, main/renderer khớp build cuối. Báo cáo v03-rEJOPZ và desktop-Eqw3WJ đã lưu theo source.
 
 ## Lỗi 0.1.0 đã xác nhận
 

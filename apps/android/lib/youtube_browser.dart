@@ -93,12 +93,15 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
 
   Future<void> _select(String url, {bool returnToResults = false}) async {
     final id = youtubeVideoId(url);
-    if (id == null || id == _selectingId || _closed) return;
+    if (id == null || _selectingId != null || _closed) return;
     _selectingId = id;
     if (returnToResults && _ready) {
       if (!_closed) await _web.loadRequest(youtubeSearchUri(_query.text));
     }
-    try { await _selection.selectNavigation(url); }
+    try {
+      final accepted = await _selection.selectAndAdd(url);
+      if (mounted && accepted) _finish();
+    }
     finally { if (_selectingId == id) _selectingId = null; }
   }
 
@@ -110,8 +113,12 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
 
   Future<void> _add() async {
     final accepted = await _selection.addSelected();
-    if (mounted && accepted) ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Máy tính đã thêm bài đã chọn vào hàng chờ.')));
+    if (mounted && accepted) _finish();
+  }
+
+  void _finish() {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã thêm bài vào hàng chờ.')));
+      Navigator.of(context).pop();
   }
 
   @override
@@ -140,15 +147,15 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
           final song = _selection.selected;
           return Padding(padding: const EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(song?.title ?? 'Chạm một video trong kết quả YouTube để chọn bài.',
+              Text(song?.title ?? 'Chạm bài hát để tự thêm vào hàng chờ và đóng cửa sổ.',
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
               if (song != null && song.channel.isNotEmpty) Text(song.channel, maxLines: 1, overflow: TextOverflow.ellipsis),
               if (_selection.loading) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator()),
               if (_selection.error != null) Text(_selection.error!),
               const SizedBox(height: 8),
-              FilledButton.icon(onPressed: !connected || song == null || _selection.loading || _selection.adding ? null : _add,
+              FilledButton.icon(onPressed: !connected || song == null || _selection.loading || _selection.adding || _selection.error == null ? null : _add,
                 icon: const Icon(Icons.add_circle_outline),
-                label: Text(_selection.adding ? 'Đang thêm bài…' : 'Thêm bài đang chọn')),
+                label: Text(_selection.adding ? 'Đang thêm bài…' : 'Thử thêm lại')),
             ]));
         }),
       ])));

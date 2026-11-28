@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 development — 28/11/2026
+
+- Bỏ YouTube Data API/provider/cấu hình key và tìm kiếm API trong hai ứng dụng; endpoint cũ trả 410 hướng dẫn dùng YouTube picker.
+- Chạm video trên Windows/Android tự thêm với tên từ oEmbed, đóng sau Host xác nhận; không cần nút Thêm. Chống sự kiện trùng, giữ cửa sổ khi lỗi và cho thử lại.
+- Windows kết quả thật “SÓNG GIÓ KARAOKE” tự thêm đúng một bài, đóng picker, không document /watch, không đổi playback; root 37 tests PASS. Android analyzer/23 tests/build/signature/DEX PASS. Chưa nghiệm thu điện thoại vật lý.
+
 ## 0.2.0 development — 28/11/2026
 
 - Xác nhận APK 0.1.0 thiếu registrant/camera/secure storage trong DEX; sửa build luôn chạy pub get sau native host và kiểm tra required class_defs. APK 0.1.0 bị thay thế.

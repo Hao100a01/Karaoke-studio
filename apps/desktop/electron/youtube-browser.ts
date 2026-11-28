@@ -11,7 +11,23 @@ export class YouTubeBrowser {
   private view:WebContentsView|null=null;
   private failure='';
   private phase='idle';
-  constructor(private readonly origin:string,private readonly preload:string){}
+  private adding=false;
+  private resultsUrl='';
+  constructor(private readonly origin:string,private readonly preload:string,private readonly addVideo:(videoId:string)=>Promise<void>){}
+
+  private async choose(url:string){
+    if(!allowedYouTubePage(url)||this.adding)return;
+    let id:string;try{id=parseYouTubeVideoId(url);}catch{return;}
+    const picker=this.window;
+    this.adding=true;this.failure='';this.phase='adding';this.view?.setVisible(false);
+    void this.view?.webContents.loadURL('about:blank').catch(()=>{});
+    try{await this.addVideo(id);if(picker&&!picker.isDestroyed())picker.close();}
+    catch(error){
+      if(this.view&&!this.view.webContents.isDestroyed())await this.view.webContents.loadURL(this.resultsUrl).catch(()=>{});
+      this.failure=(error as Error).message;this.phase='ready';this.view?.setVisible(true);
+    }
+    finally{this.adding=false;}
+  }
 
   async open(query:string){
     if(!this.window||this.window.isDestroyed()){
@@ -25,15 +41,16 @@ export class YouTubeBrowser {
       view.webContents.setAudioMuted(true);
       view.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
       view.webContents.session.setPermissionCheckHandler(()=>false);
-      const guard=(event:Electron.Event,url:string)=>{if(!allowedYouTubePage(url)){event.preventDefault();this.failure='Chỉ hỗ trợ trang YouTube chính thức trong cửa sổ chọn bài.';}};
+      const guard=(event:Electron.Event,url:string)=>{if(!allowedYouTubePage(url)){event.preventDefault();this.failure='Chỉ hỗ trợ trang YouTube chính thức trong cửa sổ chọn bài.';return;}try{parseYouTubeVideoId(url);event.preventDefault();void this.choose(url);}catch{/* Results and consent pages may navigate. */}};
       view.webContents.on('will-navigate',guard);
       view.webContents.on('will-redirect',guard);
-      view.webContents.setWindowOpenHandler(({url})=>{if(allowedYouTubePage(url))void view.webContents.loadURL(url).catch(()=>{});return {action:'deny'};});
+      view.webContents.setWindowOpenHandler(({url})=>{void this.choose(url);return {action:'deny'};});
+      view.webContents.on('did-navigate-in-page',(_event,url,isMainFrame)=>{if(isMainFrame){try{parseYouTubeVideoId(url);view.webContents.stop();void this.choose(url);}catch{/* Not a selected video. */}}});
       view.webContents.on('media-started-playing',()=>view.webContents.setAudioMuted(true));
       view.webContents.on('did-fail-load',(_event,code,_description,_url,mainFrame)=>{if(mainFrame&&code!==-3)this.failure='Không tải được YouTube. Kiểm tra Internet rồi tìm lại.';});
       view.webContents.on('did-finish-load',()=>{this.failure='';});
-      view.webContents.on('did-start-loading',()=>{this.phase='loading';});
-      view.webContents.on('did-finish-load',()=>{this.phase='ready';});
+      view.webContents.on('did-start-loading',()=>{if(!this.adding)this.phase='loading';});
+      view.webContents.on('did-finish-load',()=>{if(!this.adding)this.phase='ready';});
       view.webContents.on('render-process-gone',(_event,details)=>{this.phase='failed';this.failure=`YouTube không khởi động được (${details.reason}). Hãy đóng cửa sổ và tìm lại.`;});
       win.contentView.addChildView(view);
       const resize=()=>{const [width,height]=win.getContentSize();view.setBounds({x:0,y:180,width,height:Math.max(200,height-180)});};
@@ -42,6 +59,7 @@ export class YouTubeBrowser {
     }
     const url=new URL('https://www.youtube.com/results');
     url.searchParams.set('search_query',/karaoke/i.test(query)?query:`${query} karaoke`);
+    this.resultsUrl=url.href;
     this.failure='';
     this.window.show();this.window.focus();
     await this.view!.webContents.loadURL(url.href).catch(error=>{this.phase='failed';this.failure=`Không mở được YouTube (${error.code??'network'}). Kiểm tra Internet và thử lại.`;});
@@ -53,6 +71,6 @@ export class YouTubeBrowser {
     let videoId:string|null=null;
     if(allowedYouTubePage(url))try{videoId=parseYouTubeVideoId(url);}catch{/* Search/playlist pages are not selected videos. */}
     const title=contents.getTitle().replace(/\s*[-–—]\s*YouTube\s*$/i,'').trim().slice(0,300);
-    return {videoId,title:videoId?title:'',url,error:this.failure,muted:contents.isAudioMuted(),phase:this.phase,loading:contents.isLoading()};
+    return {videoId,title:videoId?title:'',url,error:this.failure,muted:contents.isAudioMuted(),phase:this.phase,loading:contents.isLoading(),adding:this.adding};
   }
 }

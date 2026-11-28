@@ -1,4 +1,6 @@
-# ATFUTA Remote 0.2 — Android development build
+# ATFUTA Remote 0.3 — Android development build
+
+**0.3 hiện tại:** tìm trực tiếp trên trang YouTube trong app, chạm video tự thêm và đóng sau Host xác nhận. Đã gỡ tìm kiếm Data API và nút mở browser ngoài. Analyzer không issue, 23 tests/build/signature/DEX PASS. APK: `releases/ATFUTA-Karaoke-Remote-v0.3.0-development.apk` tại root; version 0.3.0/code 3, 223,453,112 bytes, SHA256 `54ac7afab9d307cfde3d016f69c2d6a08a10322ea8925def5c9936ac0b9389ca`. Xem [release 0.3](../../docs/releases/0.3.0.md). Android 11 vật lý vẫn NOT_VERIFIED. Phần 0.2 bên dưới là lịch sử.
 
 Trạng thái: **Flutter analyzer, 21 unit/widget tests và build APK debug đã PASS trên Windows** với Flutter 3.50.1/Dart 3.14.0 portable. Đã kiểm tra cả các class native plugin bên trong DEX của APK. Android 11, camera và mạng LAN vẫn cần kiểm thử lại trên điện thoại thật.
 
@@ -50,9 +52,9 @@ Native host đã được tạo với Flutter 3.50.1, minSdk 24 theo template hi
 - Form IPv4 LAN/cổng, tên người hát, mã 6 số hoặc token QR; chuẩn hóa khoảng trắng, mặc định cổng 3210, nhận liên kết health của Host và từ chối địa chỉ loopback của điện thoại.
 - Camera QR qua Mobile Scanner: controller/lifecycle rõ ràng, không mở hai phiên trong lúc xin quyền, có retry, mở quyền ứng dụng và mã chẩn đoán lỗi. Discovery `_atfuta._tcp.local` qua multicast DNS; nhập tay vẫn có khi AP isolation hoặc host chưa quảng bá mDNS.
 - Bearer session trong secure storage, khôi phục host sau mở lại, Socket.IO websocket reconnect, GET state khi reconnect.
-- Tìm kiếm qua Host, debounce 650ms, bỏ kết quả tìm cũ khi truy vấn đổi; thêm bài sau xác nhận server.
+- Tìm trên YouTube trong WebView; chạm video tự gửi tới Host và đóng trình chọn sau xác nhận, chống sự kiện URL trùng.
 - Nhận Android Share Intent text/plain từ YouTube; chỉ nhận diện URL video hợp lệ, chuyển sang Tìm bài sau khi kết nối phòng. Không tự thêm bài hoặc phát nhạc từ share.
-- Không cần YouTube Data API Key cho luồng duyệt YouTube trong app. App dùng WebView chính thức, không đọc DOM, không trích xuất danh sách kết quả, không chèn JavaScript/nút vào YouTube. URL do người dùng chọn được gửi tới Host để lấy metadata oEmbed chính thức; sau đó người dùng xác nhận thêm vào queue. Thời lượng chưa có từ oEmbed được coi là chưa biết.
+- Không còn tìm kiếm Data API hoặc key. WebView chính thức không đọc DOM, trích danh sách kết quả hoặc chèn JavaScript/nút vào YouTube. ID đã chọn được gửi tới Host lấy tên oEmbed rồi tự thêm queue. Thời lượng chưa có được coi là chưa biết.
 - Mute bằng `WebViewCompat.setAudioMuted` qua API native public của plugin, kiểm tra hỗ trợ trước lần tải trang đầu tiên. Giao diện/branding/ads của YouTube không bị che hoặc thay đổi.
 - Queue revision, retry một lần khi HTTP 409 với cùng idempotency key, xóa bài của mình; server vẫn kiểm quyền.
 - Snapshot giữ `stateVersion` và revision để phản hồi HTTP đến trễ không khôi phục queue hoặc quyền đã bị thu hồi. Phản hồi từ API/kết nối đã thay thế bị bỏ qua.

@@ -2,7 +2,7 @@
 
 **Your Music. Your Party. Your Karaoke.**
 
-Hệ thống karaoke Windows Host và Android Remote qua LAN, giao diện tiếng Việt. Bản phát triển hiện tại **0.2.0** sửa lỗi đóng gói plugin Android 0.1.0, thêm chọn bài trên YouTube bên trong ứng dụng và ghép nối bằng mã 6 số. **Cần cập nhật cả Host và Remote; chưa phải production 1.0.0.**
+Hệ thống karaoke Windows Host và Android Remote qua LAN, giao diện tiếng Việt. Bản phát triển **0.3.0** tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Đã gỡ tìm kiếm Data API và cấu hình key. **Cập nhật cả Host và Remote; chưa phải production 1.0.0.** Xem [bản mới](docs/releases/0.3.0.md).
 
 ## Tài liệu
 
@@ -10,7 +10,7 @@ Hệ thống karaoke Windows Host và Android Remote qua LAN, giao diện tiến
 - [Kiến trúc](docs/ARCHITECTURE.md) và [roadmap](docs/ROADMAP.md)
 - [Tiến độ và bằng chứng](PROGRESS.md), [công việc](TASKS.md), [changelog](CHANGELOG.md)
 - [Quy trình kiểm chứng YouTube](docs/testing/YOUTUBE-FEASIBILITY.md)
-- [Chuẩn bị YouTube API](docs/user-guide/YOUTUBE-SETUP.md)
+- [Tìm và chọn bài YouTube](docs/user-guide/YOUTUBE-SETUP.md)
 - [Cập nhật cả hai ứng dụng và bắt đầu không cần API key](docs/user-guide/UPGRADE-0.2.0.md)
 - [Hướng dẫn nhanh](docs/user-guide/QUICKSTART.md)
 - [Ma trận nghiệm thu](docs/testing/ACCEPTANCE.md) và [mô hình đe dọa](docs/security/THREAT-MODEL.md)
@@ -21,7 +21,7 @@ Hệ thống karaoke Windows Host và Android Remote qua LAN, giao diện tiến
 
 ## Điều kiện phát triển
 
-Node.js LTS tương thích với dependency lockfile, Git; Flutter và Android SDK cho Android. YouTube Data API key hợp lệ chỉ cần cho tìm kiếm metadata, không cần cho IFrame playback. Internet và một phiên Windows có GUI cần thiết để kiểm chứng playback Electron. Android/HDMI cần thiết bị thực để nghiệm thu.
+Node.js LTS tương thích với dependency lockfile, Git; Flutter và Android SDK cho Android. Không cần API key. Internet và một phiên Windows có GUI cần thiết để kiểm chứng playback Electron. Android/HDMI cần thiết bị thực để nghiệm thu.
 
 ## Chạy Windows Host từ source
 
@@ -45,15 +45,15 @@ node .local-tools/npm/package/bin/npm-cli.js start
 
 `npm run test:desktop` chạy Playwright trên Electron thật, tạo kết quả JSON và ảnh trong `artifacts/desktop-*`. Kiểm thử này cần GUI/Internet để thử YouTube; kết quả có giới hạn được ghi rõ. `npm run package:win` tạo NSIS/portable x64 trong `releases` sau build, cần tải công cụ đóng gói lần đầu. Có script không đồng nghĩa artifact đã được tạo hoặc cài thử.
 
-Android: đã có [development APK 0.2.0](releases/ATFUTA-Karaoke-Remote-v0.2.0-development.apk) cho Android 7.0 trở lên. Analyzer, 21 tests, native build và kiểm tra class plugin trong DEX PASS; **Android 11/camera/LAN vật lý cần kiểm thử lại**. Cùng chứng chỉ debug để intended upgrade giữ dữ liệu, không cần gỡ bản cũ. Xem [cách cập nhật](docs/user-guide/UPGRADE-0.2.0.md) hoặc [build từ source](apps/android/README.md).
+Android: đã có [development APK 0.3.0](releases/ATFUTA-Karaoke-Remote-v0.3.0-development.apk) cho Android 7.0 trở lên. Analyzer, 23 tests, native build và kiểm tra class plugin trong DEX PASS; **Android 11/camera/LAN vật lý cần kiểm thử lại**. Xem [cách cập nhật](docs/releases/0.3.0.md) hoặc [build từ source](apps/android/README.md).
 
 ## Dùng ngay khi chưa có API Key
 
-Windows: nhập tên bài → **Chọn bài trong ứng dụng**. Android: **Tìm bài → Tìm và chọn bài trong ứng dụng**. Duyệt **trang YouTube chính thức ngay trong ATFUTA**, chọn video rồi bấm **Thêm bài đang chọn**. Không cần browser ngoài hoặc copy URL; Host lấy title bằng oEmbed chính thức cho video đã chọn, không scrape DOM/danh sách kết quả. Card kết quả riêng qua Data API vẫn cần key; cách dán URL vẫn có. Xem [hướng dẫn](docs/user-guide/UPGRADE-0.2.0.md).
+Windows: nhập tên bài → **Tìm trên YouTube**. Android: **Tìm bài → Tìm và chọn bài trong ứng dụng**. Chạm video để tự thêm hàng chờ và đóng trình chọn. Host lấy tên bằng oEmbed cho ID đã chọn, không scrape kết quả. Không còn tìm kiếm Data API hoặc cấu hình key. Xem [hướng dẫn](docs/user-guide/YOUTUBE-SETUP.md).
 
 Desktop đã có UI thư viện/yêu thích/playlist, phiên karaoke, standard/fair queue và hộp thoại backup/restore JSON. Các chức năng này vẫn thuộc bản phát triển và cần nghiệm thu đầy đủ.
 
-## Kết quả kiểm tra đã có
+## Kết quả kiểm tra 0.2.0 (lịch sử)
 
 Root 37 tests, typecheck/build/protocol check PASS. Packaged Desktop 0.2.0 chọn YouTube trong app/title/add/mã 6 số PASS 3 checks; playback PASS 8 checks với số progress thực khoảng 4,870 giây. Android analyzer không issue, 21 tests và APK native build PASS; class registrant/camera/storage/WebView/mute bridge có thực trong DEX. Cả 3 artifacts đã có manifest/hash. Âm thanh, Android vật lý, LAN, HDMI, clean install và direct portable runtime vẫn NOT_VERIFIED. Xem [báo cáo](PROGRESS.md).
 
@@ -63,4 +63,4 @@ Không tải xuống video/audio, bỏ quảng cáo hoặc che khuất player Yo
 
 MVP LAN nếu dùng HTTP chỉ phù hợp mạng Wi-Fi tin cậy, vì token có thể bị nghe lén. Không expose Host ra Internet và không tự mở cổng router/firewall. Không đưa key vào source, Android, QR hoặc log.
 
-APK 0.1.0 đã xác nhận thiếu plugin native và bị thay thế; kiểm tra ZIP/chữ ký cũ đã bỏ sót lỗi này. Dùng 0.2.0 cho cả Host/Remote. Xem [artifacts và SHA-256 0.2.0](docs/releases/0.2.0.md); bản này vẫn là development, chưa production 1.0.0.
+APK 0.1.0 đã xác nhận thiếu plugin native và bị thay thế. Dùng 0.3.0 cho cả Host/Remote theo [hướng dẫn phát hành](docs/releases/0.3.0.md); đây vẫn là development, chưa production 1.0.0.

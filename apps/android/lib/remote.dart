@@ -174,14 +174,6 @@ class RemoteController extends Notifier<RemoteState> {
     }
   }
 
-  Future<List<Song>> search(String query) async {
-    final api = _api;
-    if (api == null) throw StateError('Chưa kết nối máy chủ.');
-    final result = await api.get<Json>('/songs/search', queryParameters: {'q': query});
-    return (result.data!['items'] as List<dynamic>)
-      .map((e) => Song.fromJson(e as Json)).toList(growable: false);
-  }
-
   Future<Song> video(String videoId) async {
     final api = _api;
     if (api == null) throw StateError('Chưa kết nối máy chủ.');

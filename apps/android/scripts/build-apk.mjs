@@ -48,6 +48,10 @@ let nativePlugins = null;
 await writeFile(resolve(artifactRoot, 'build-apk.json'), JSON.stringify({ startedAt, phase, exitCode: null }));
 try {
   if (await flutter(['pub', 'get']) !== 0) throw new Error('Flutter pub get failed.');
+  phase = 'analyze';
+  if (await flutter(['analyze', '--no-pub']) !== 0) throw new Error('Flutter analysis failed.');
+  phase = 'test';
+  if (await flutter(['test', '--no-pub']) !== 0) throw new Error('Flutter tests failed.');
   phase = 'native-plugin-preflight';
   await verifyNativePlugins({ inspectApk: false, strict: true });
   phase = 'assembleDebug';

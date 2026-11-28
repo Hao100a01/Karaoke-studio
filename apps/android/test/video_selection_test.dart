@@ -4,6 +4,36 @@ import 'package:atfuta_remote/models.dart';
 import 'package:atfuta_remote/video_selection.dart';
 
 void main() {
+  test('one click automatically adds once and only succeeds after host acknowledgement', () async {
+    final ack = Completer<void>();
+    var calls = 0;
+    final selected = VideoSelectionController(
+      loadVideo: (id) async => Song(videoId: id, title: 'Tên bài'),
+      addVideo: (_) { calls++; return ack.future; });
+    addTearDown(selected.dispose);
+    var complete = false;
+    final pending = selected.selectAndAdd('https://www.youtube.com/watch?v=M7lc1UVf-VE').then((value) { complete = value; });
+    await Future<void>.delayed(Duration.zero);
+    expect(calls, 1);
+    expect(complete, isFalse);
+    expect(await selected.selectAndAdd('https://www.youtube.com/watch?v=M7lc1UVf-VE'), isFalse);
+    ack.complete(); await pending;
+    expect(complete, isTrue);
+    expect(calls, 1);
+  });
+
+  test('failed automatic add stays retryable without reporting success', () async {
+    var attempts = 0;
+    final selected = VideoSelectionController(
+      loadVideo: (id) async => Song(videoId: id, title: 'Tên bài'),
+      addVideo: (_) async { if (++attempts == 1) throw Exception('offline'); });
+    addTearDown(selected.dispose);
+    expect(await selected.selectAndAdd('https://www.youtube.com/watch?v=M7lc1UVf-VE'), isFalse);
+    expect(selected.error, isNotNull);
+    expect(await selected.addSelected(), isTrue);
+    expect(attempts, 2);
+  });
+
   test('normal YouTube navigation loads Host title but does not enqueue before explicit add', () async {
     final added = <Song>[];
     final selected = VideoSelectionController(

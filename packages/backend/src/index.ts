@@ -4,8 +4,7 @@ import { Server } from 'socket.io';
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z, ZodError } from 'zod';
 import { Store,expireMetadata } from '../../database/src/index.js';
-import { OfficialYouTubeProvider, ProviderError, YouTubeOEmbedProvider } from '../../youtube-provider/src/index.js';
-import type { YouTubeProvider } from '../../youtube-provider/src/index.js';
+import { ProviderError, YouTubeOEmbedProvider } from '../../youtube-provider/src/index.js';
 import type { Song,QueueItem,PlayerState,ServerState } from '../../protocol/src/index.js';
 import { ApiError } from './errors.js';
 import { registerLibrary } from './library.js';
@@ -15,7 +14,7 @@ export type { Song,QueueItem,PlayerStatus,PlayerState,DeviceState,ServerState } 
 export type PlayerCommand = PlayerState['commandAction'];
 type Actor = {id:string;name:string;role:'host'|'guest'|'admin';expiresAt:number};
 type DeviceRow = {id:string;name:string;device_name:string;created_at:string;blocked:number;role:'guest'|'admin'};
-export interface ServerOptions {databasePath:string;hostToken:string;version?:string;youtubeApiKey?:string;getYoutubeApiKey?:()=>string|undefined;roomName?:string;pairingTtlMs?:number;allowedOrigins?:string[];youtubeProvider?:YouTubeProvider;selectedMetadataProvider?:{video:(videoId:string)=>Promise<Song>};logger?:boolean;sessionTtlMs?:number}
+export interface ServerOptions {databasePath:string;hostToken:string;version?:string;roomName?:string;pairingTtlMs?:number;allowedOrigins?:string[];selectedMetadataProvider?:{video:(videoId:string)=>Promise<Song>};logger?:boolean;sessionTtlMs?:number}
 const hash = (value:string) => createHash('sha256').update(value).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
 const keySchema = z.string().min(8).max(128);
@@ -32,11 +31,8 @@ export function createServer(options:ServerOptions) {
   const app = Fastify({logger:options.logger ? {redact:['req.headers.authorization','req.body','res.headers.set-cookie']} : false,bodyLimit:32768});
   const origins = new Set(options.allowedOrigins ?? []);
   const io = new Server(app.server,{maxHttpBufferSize:32768,serveClient:false,cors:{origin:[...origins],credentials:false}});
-  const youtube = options.youtubeProvider ?? new OfficialYouTubeProvider(options.getYoutubeApiKey??options.youtubeApiKey);
   const selectedMetadata=options.selectedMetadataProvider??new YouTubeOEmbedProvider();
-  const hasDataApi=()=>Boolean(options.getYoutubeApiKey?.()||options.youtubeApiKey||options.youtubeProvider);
   const selectedSong=async(videoId:string,title?:string):Promise<Song>=>{
-    if(hasDataApi())return youtube.video(videoId);
     try{return await selectedMetadata.video(videoId);}catch{return {videoId,title:title??videoId,channel:'',thumbnail:`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,durationSeconds:0};}
   };
   let sessionId = (store.db.prepare('SELECT id FROM karaoke_sessions WHERE ended_at IS NULL ORDER BY started_at DESC LIMIT 1').get() as {id:string}|undefined)?.id??randomUUID();
@@ -172,13 +168,9 @@ export function createServer(options:ServerOptions) {
     store.transaction(()=>{store.db.prepare('UPDATE devices SET role=? WHERE id=?').run(body.role,id);audit(`device:role:${body.role}`,by);});broadcast('device:updated');return {id,role:body.role};
   });
   app.get('/api/v1/songs/search',async(request)=>{
-    actor(request);const body=z.object({q:z.string().trim().min(1).max(150),pageToken:z.string().max(300).optional(),karaoke:z.enum(['true','false']).optional()}).parse(request.query);
-    const direct=/^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(body.q);
-    if(direct) return {items:[await (hasDataApi()?youtube:selectedMetadata).video(direct[1]!)]};
-    const query=body.karaoke==='false'||/karaoke/i.test(body.q)?body.q:`${body.q} karaoke`;
-    return youtube.search(query,body.pageToken);
+    actor(request);throw new ApiError(410,'SEARCH_IN_YOUTUBE','Tìm và chọn bài trực tiếp trên YouTube trong ứng dụng.');
   });
-  app.get('/api/v1/songs/:videoId',async(request)=>{actor(request);return (hasDataApi()?youtube:selectedMetadata).video(videoIdSchema.parse((request.params as {videoId:string}).videoId));});
+  app.get('/api/v1/songs/:videoId',async(request)=>{actor(request);return selectedMetadata.video(videoIdSchema.parse((request.params as {videoId:string}).videoId));});
   app.post('/api/v1/queue',async(request)=>{
     const by=actor(request);const body=addSchema.parse(request.body);
     const recorded=store.db.prepare('SELECT fingerprint,result FROM idempotency_keys WHERE actor=? AND key=?').get(by.id,body.idempotencyKey) as {fingerprint:string;result:string}|undefined;

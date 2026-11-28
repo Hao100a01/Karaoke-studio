@@ -22,6 +22,16 @@ class VideoSelectionController extends ChangeNotifier {
   String? error;
   int _request = 0;
   bool _disposed = false;
+  bool _choosing = false;
+
+  Future<bool> selectAndAdd(String url) async {
+    if (_choosing || _disposed) return false;
+    _choosing = true;
+    try {
+      if (!await selectNavigation(url) || _disposed) return false;
+      return await addSelected();
+    } finally { _choosing = false; }
+  }
 
   Future<bool> selectNavigation(String url) async {
     if (!isYoutubeBrowserUrl(url)) return false;

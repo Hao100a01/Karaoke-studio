@@ -80,7 +80,7 @@ describe('server foundation',()=>{
     const metadata=await server.app.inject({url:'/api/v1/songs/M7lc1UVf-VE',headers:authorization});expect(metadata.statusCode).toBe(200);expect(metadata.json().title).toBe('Tên bài đã chọn');
     const selected=await add(server);expect(selected.json().item.title).toBe('Tên bài đã chọn');
     const fallback=await server.app.inject({method:'POST',url:'/api/v1/queue',headers:authorization,payload:{videoId:'dQw4w9WgXcQ',title:'Tên do người dùng chọn',revision:1,idempotencyKey:'metadata-fallback-0001'}});expect(fallback.statusCode).toBe(200);expect(fallback.json().item.title).toBe('Tên do người dùng chọn');expect(fallback.json().item.durationSeconds).toBe(0);
-    expect((await server.app.inject({url:'/api/v1/songs/search?q=karaoke',headers:authorization})).json().code).toBe('YOUTUBE_KEY_REQUIRED');
+    expect((await server.app.inject({url:'/api/v1/songs/search?q=karaoke',headers:authorization})).json().code).toBe('SEARCH_IN_YOUTUBE');
   });
   it('retries do not duplicate items and stale concurrent revisions conflict',async()=>{
     const server=setup();
@@ -122,9 +122,9 @@ describe('server foundation',()=>{
     expect((await server.app.inject(ended)).statusCode).toBe(200);expect(server.getState().player.current?.videoId).toBe('dQw4w9WgXcQ');
     expect((await server.app.inject(ended)).statusCode).toBe(409);
   });
-  it('returns explicit API key error without fabricated search results',async()=>{
+  it('retires API search in favor of the in-app YouTube picker',async()=>{
     const server=setup();const result=await server.app.inject({url:'/api/v1/songs/search?q=karaoke',headers:authorization});
-    expect(result.statusCode).toBe(503);expect(result.json().code).toBe('YOUTUBE_KEY_REQUIRED');
+    expect(result.statusCode).toBe(410);expect(result.json().code).toBe('SEARCH_IN_YOUTUBE');
   });
   it('rejects stale end reports when the next queue entry repeats the same video',async()=>{
     const server=setup();await add(server,0,'repeat-0001');await add(server,1,'repeat-0002');
@@ -137,7 +137,7 @@ describe('server foundation',()=>{
   });
   it('does not use additional provider quota when retrying an acknowledged addition',async()=>{
     let calls=0;
-    const server=createServer({databasePath:':memory:',hostToken,youtubeProvider:{search:async()=>({items:[]}),video:async(videoId)=>{calls++;return {videoId,title:'Test provider',channel:'',thumbnail:'',durationSeconds:30};}}});servers.push(server);
+    const server=createServer({databasePath:':memory:',hostToken,selectedMetadataProvider:{video:async(videoId)=>{calls++;return {videoId,title:'Test provider',channel:'',thumbnail:'',durationSeconds:30};}}});servers.push(server);
     await add(server);await add(server);expect(calls).toBe(1);
   });
   it('keeps observed state separate from unacknowledged playback commands',async()=>{

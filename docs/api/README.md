@@ -23,8 +23,8 @@ REST trừ health/info/pair yêu cầu `Authorization: Bearer <token>`. Host tok
 | POST /api/v1/queue/clear | Host/Admin | revision,idempotencyKey |
 | GET /api/v1/queue/mode | Session | mode standard/fair |
 | POST /api/v1/queue/mode | Host/Admin | mode,revision,idempotencyKey |
-| GET /api/v1/songs/search | Session | Query q,pageToken?,karaoke? → provider results |
-| GET /api/v1/songs/:videoId | Session | Metadata Data API nếu có key; oEmbed chính thức cho video đã chọn nếu không key |
+| GET /api/v1/songs/search | Session | Đã ngừng: 410 SEARCH_IN_YOUTUBE, dùng trình chọn YouTube trong app |
+| GET /api/v1/songs/:videoId | Session | oEmbed chính thức chỉ cho video đã chọn, không cần key |
 | GET /api/v1/player/state | Session | PlayerState |
 | POST /api/v1/player/:action | Host/Admin | play/pause/stop/next/previous/replay/seek/volume/mute |
 | POST /api/v1/player/report | Host player | state,positionSeconds?,durationSeconds?,videoId?,queueItemId?,error? |
@@ -53,9 +53,9 @@ Mutation queue yêu cầu revision hiện tại và idempotencyKey8–128ký t�
 
 Giới hạn foundation:500bài queue, tối đa50session còn hiệu lực, request body32KiB. Rate limit chia auth/API theo IP. CORS/origin allowlist được kiểm tra riêng, không thay auth.
 
-Khi không key, metadata của video đã chọn dùng oEmbed chính thức; duration chưa có được coi là chưa biết. Fallback title/ID không được gọi là kết quả Data API. Text search vẫn cần key, không trả dữ liệu demo hoặc scrape kết quả.
+Từ 0.3, metadata video đã chọn dùng oEmbed chính thức; duration chưa có là chưa biết. Provider Data API và cơ chế key đã gỡ. Không trả kết quả demo hoặc scrape YouTube.
 
-Desktop 0.2.0 cung cấp IPC tìm/chọn bài trong trang YouTube chính thức qua WebContentsView sandbox/mute, không Node/preload, không scrape DOM. Native toolbar chỉ nhận video người dùng đang chọn rồi xác nhận Add; Host lấy metadata oEmbed chính thức của video đó. Đây không phải custom search API không key; `/songs/search` dạng text vẫn dùng Data API chính thức. Android có luồng WebView native mute trước tải trang và dán URL fallback.
+Desktop 0.3 dùng trang YouTube qua WebContentsView sandbox/mute, không Node/preload. Chạm video tự thêm và đóng khi Host xác nhận; không cần nút Add. Android dùng cùng luồng qua WebView native mute. Không có tìm kiếm API hoặc trích DOM; endpoint search cũ trả 410.
 
 ## Socket.IO thực tế
 

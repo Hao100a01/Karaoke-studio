@@ -272,61 +272,15 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  static const _youtube = MethodChannel('studio.atfuta/youtube');
   final _query = TextEditingController();
-  Timer? _debounce;
-  int _generation = 0;
-  List<Song> _songs = [];
-  bool _loading = false;
-  String? _error;
   final _adding = <String>{};
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialQuery;
-    if (initial != null) {
-      _query.text = initial;
-      Future<void>.microtask(_search);
-    }
+    _query.text = widget.initialQuery ?? '';
   }
   @override
-  void dispose() { _debounce?.cancel(); _query.dispose(); super.dispose(); }
-  void _changed(String value) {
-    _debounce?.cancel();
-    _generation++;
-    setState(() { _error = null; });
-    _debounce = Timer(const Duration(milliseconds: 650), _search);
-  }
-  Future<void> _search() async {
-    if (!mounted) return;
-    final query = _query.text.trim();
-    final generation = ++_generation;
-    if (query.length < 2 || youtubeVideoId(query) != null) {
-      setState(() { _songs = []; _loading = false; _error = null; });
-      return;
-    }
-    setState(() { _loading = true; _error = null; });
-    try {
-      final songs = await ref.read(remoteProvider.notifier).search(query);
-      if (mounted && generation == _generation) setState(() => _songs = songs);
-    } catch (_) {
-      if (mounted && generation == _generation) setState(() => _error = 'Tìm kiếm trực tiếp của Host chưa sẵn sàng. Bấm Tìm và chọn bài trong ứng dụng để duyệt YouTube và thêm bài ngay tại đó.');
-    } finally {
-      if (mounted && generation == _generation) setState(() => _loading = false);
-    }
-  }
-  Future<void> _openYoutube() async {
-    final query = _query.text.trim();
-    if (query.isEmpty) return;
-    try {
-      await _youtube.invokeMethod<void>('openYouTubeSearch', query);
-    } on MissingPluginException {
-      if (mounted) setState(() => _error = 'Hãy mở YouTube trong trình duyệt, tìm bài và sao chép liên kết vào đây.');
-    } on PlatformException {
-      if (mounted) setState(() => _error = 'Không mở được YouTube. Hãy tìm bài bằng trình duyệt rồi dán liên kết vào đây.');
-    }
-  }
-
+  void dispose() { _query.dispose(); super.dispose(); }
   Future<void> _browseYoutube() async {
     final query = _query.text.trim();
     if (query.isEmpty) return;
@@ -356,37 +310,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final directId = youtubeVideoId(_query.text);
     return ListView(padding: const EdgeInsets.all(16), children: [
       TextField(controller: _query, maxLength: 150,
-        onChanged: _changed, onSubmitted: (_) { _debounce?.cancel(); unawaited(_search()); },
+        onChanged: (_) => setState(() {}), onSubmitted: (_) => _browseYoutube(),
         decoration: const InputDecoration(labelText: 'Tên bài hát, liên kết hoặc mã video YouTube',
           prefixIcon: Icon(Icons.search))),
       const SizedBox(height: 8),
-      const Text('Mở YouTube trong ứng dụng, chọn một video rồi bấm Thêm bài đang chọn. Không cần sao chép liên kết.'),
+      const Text('Tìm trên YouTube trong ứng dụng. Chạm một bài để tự thêm vào hàng chờ và đóng cửa sổ chọn bài.'),
       const SizedBox(height: 16),
       Wrap(spacing: 12, runSpacing: 12, children: [
         FilledButton.icon(onPressed: _query.text.trim().isEmpty ? null : _browseYoutube,
           icon: const Icon(Icons.search), label: const Text('Tìm và chọn bài trong ứng dụng')),
-        OutlinedButton.icon(onPressed: _query.text.trim().isEmpty ? null : _openYoutube,
-          icon: const Icon(Icons.open_in_new), label: const Text('Mở YouTube bên ngoài')),
         FilledButton.icon(onPressed: !connected || directId == null || _adding.contains(directId) ? null : _addDirect,
           icon: const Icon(Icons.add_circle_outline), label: const Text('Thêm bài từ liên kết / mã video')),
       ]),
       if (directId != null) Padding(padding: const EdgeInsets.only(top: 12),
         child: Text('Video: $directId · Tên và thời lượng có thể chưa có.')),
       const SizedBox(height: 16),
-      if (_loading) const LinearProgressIndicator(),
-      if (_error != null) Padding(padding: const EdgeInsets.all(16), child: Text(_error!)),
-      if (_songs.isEmpty && directId == null) const Padding(padding: EdgeInsets.all(24),
-        child: Text('Nhập tên bài để tìm, hoặc dán liên kết YouTube đã chọn.')),
-      for (final song in _songs)
-          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-            leading: song.thumbnail.startsWith('https://') ? Image.network(song.thumbnail,
-              width: 72, height: 54, fit: BoxFit.cover,
-              errorBuilder: (_, error, stack) => const SizedBox(width: 72, child: Icon(Icons.music_note))) :
-              const SizedBox(width: 72, child: Icon(Icons.music_note)),
-            title: Text(song.title), subtitle: Text(song.channel),
-            trailing: IconButton(tooltip: 'Thêm vào hàng chờ',
-              onPressed: !connected || _adding.contains(song.videoId) ? null : () => _add(song),
-              icon: const Icon(Icons.add_circle_outline))),
+      const Padding(padding: EdgeInsets.all(24), child: Text('Nhập tên bài rồi bấm Tìm và chọn bài trong ứng dụng.')),
     ]);
   }
 }
