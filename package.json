@@ -1,0 +1,79 @@
+{
+  "name": "atfuta-karaoke-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ATFUTA Karaoke Studio — Your Music. Your Party. Your Karaoke.",
+  "author": "ATFUTA",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "protocol:generate": "node scripts/generate-protocol.mjs",
+    "protocol:check": "node scripts/generate-protocol.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "start": "electron .",
+    "test:desktop": "node scripts/verify-desktop.mjs",
+    "package:win": "node scripts/package-windows.mjs",
+    "guidance:search": "modern-web-guidance search \"accessible form validation\" --skill-version 2026_11_16-268fb9ea"
+  },
+  "dependencies": {
+    "bonjour-service": "1.4.4",
+    "fastify": "5.12.8",
+    "lucide-react": "1.82.0",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "socket.io": "4.8.4",
+    "socket.io-client": "4.8.4",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "modern-web-guidance": "1.0.2",
+    "playwright": "1.65.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "build": {
+    "appId": "com.atfuta.karaoke.studio",
+    "productName": "ATFUTA Karaoke Studio",
+    "directories": {
+      "output": "releases"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "ATFUTA-Karaoke-Studio-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "artifactName": "ATFUTA-Karaoke-Studio-Setup-v${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "ATFUTA-Karaoke-Studio-Portable-v${version}-${arch}.${ext}"
+    }
+  }
+}

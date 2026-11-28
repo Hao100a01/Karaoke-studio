@@ -1,0 +1,51 @@
+name: ATFUTA checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run protocol:check
+      - run: npm test
+      - run: npm run build
+      - run: npm run package:win
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-development-build
+          path: releases/*.exe
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - shell: pwsh
+        if: ${{ hashFiles('apps/android/android/app/build.gradle.kts') == '' }}
+        run: ./apps/android/bootstrap-android.ps1
+      - working-directory: apps/android
+        run: flutter pub get
+      - working-directory: apps/android
+        run: flutter analyze
+      - working-directory: apps/android
+        run: flutter test
+      - working-directory: apps/android
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: android-debug-apk
+          path: apps/android/build/app/outputs/flutter-apk/app-debug.apk

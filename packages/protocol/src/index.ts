@@ -1,0 +1,15 @@
+import { z } from 'zod';
+export const SongSchema=z.object({videoId:z.string().regex(/^[A-Za-z0-9_-]{11}$/),title:z.string(),channel:z.string(),thumbnail:z.string(),durationSeconds:z.number().nonnegative()});
+export const QueueItemSchema=SongSchema.extend({id:z.string(),requestedBy:z.string(),deviceId:z.string(),addedAt:z.string()});
+export const PlayerStatusSchema=z.enum(['IDLE','LOADING','BUFFERING','PLAYING','PAUSED','ENDED','ERROR']);
+export const PlayerStateSchema=z.object({state:PlayerStatusSchema,current:QueueItemSchema.nullable(),positionSeconds:z.number().nonnegative(),durationSeconds:z.number().nonnegative(),volume:z.number().min(0).max(100),muted:z.boolean(),commandId:z.string(),commandAction:z.enum(['LOAD','PLAY','PAUSE','STOP','REPLAY','SEEK','VOLUME','MUTE','NONE']),desiredState:z.enum(['PLAYING','PAUSED','STOPPED','IDLE']),requestedPositionSeconds:z.number().nonnegative().optional(),error:z.string().optional()});
+export const DeviceStateSchema=z.object({id:z.string(),name:z.string(),deviceName:z.string(),connectedAt:z.string(),blocked:z.boolean(),role:z.string(),online:z.boolean()});
+export const ServerStateSchema=z.object({stateVersion:z.number().int().nonnegative().optional(),revision:z.number().int().nonnegative(),queue:z.array(QueueItemSchema),player:PlayerStateSchema,devices:z.array(DeviceStateSchema)});
+export const EventEnvelopeSchema=z.object({eventId:z.string(),timestamp:z.string(),sessionId:z.string(),schemaVersion:z.literal(1),revision:z.number().int().nonnegative(),data:ServerStateSchema});
+export type Song=z.infer<typeof SongSchema>;
+export type QueueItem=z.infer<typeof QueueItemSchema>;
+export type PlayerStatus=z.infer<typeof PlayerStatusSchema>;
+export type PlayerState=z.infer<typeof PlayerStateSchema>;
+export type DeviceState=z.infer<typeof DeviceStateSchema>;
+export type ServerState=z.infer<typeof ServerStateSchema>;
+export const protocolSchemas={Song:SongSchema,QueueItem:QueueItemSchema,PlayerState:PlayerStateSchema,DeviceState:DeviceStateSchema,ServerState:ServerStateSchema,EventEnvelope:EventEnvelopeSchema};
