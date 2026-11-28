@@ -34,18 +34,25 @@ try {
     return status==='PLAYING'||status.includes('error')||status.includes('Không tải');
   },undefined,{timeout:30000}).catch(()=>{});
   let progressObserved=false;
+  let observedPositionSeconds=0;
   try {
-    await control.waitForFunction(async()=>{
+    const measured=await control.evaluate(async()=>{
       const config=await window.atfuta.bootstrap();
-      const response=await fetch(`${config.baseUrl}/api/v1/player/state`,{headers:{Authorization:`Bearer ${config.token}`}});
-      const state=await response.json();return state.state==='PLAYING'&&state.positionSeconds>=3;
-    },undefined,{timeout:20000});
+      const deadline=Date.now()+20000;
+      while(Date.now()<deadline){
+        const response=await fetch(`${config.baseUrl}/api/v1/player/state`,{headers:{Authorization:`Bearer ${config.token}`}});
+        const state=await response.json();if(state.state==='PLAYING'&&state.positionSeconds>=3)return state.positionSeconds;
+        await new Promise(resolve=>setTimeout(resolve,300));
+      }
+      throw new Error('No measured playback progress');
+    });
+    assert.ok(measured>=3);observedPositionSeconds=measured;
     progressObserved=true;results.checks.push('Real YouTube playback progress >=3 seconds reported to backend');
   }catch{}
   await display.screenshot({path:join(dataDir,'playback.png'),fullPage:true});
   let diagnostics=[];
   try{diagnostics=(await readFile(join(dataDir,'playback-diagnostics.jsonl'),'utf8')).trim().split('\n').filter(Boolean).map(line=>JSON.parse(line));}catch{}
-  results.youtube={status:progressObserved?'PLAYING_AND_PROGRESS_OBSERVED_AUDIO_NOT_VERIFIED':'NOT_VERIFIED',message:await display.getByTestId('player-status').textContent(),diagnostics};
+  results.youtube={status:progressObserved?'PLAYING_AND_PROGRESS_OBSERVED_AUDIO_NOT_VERIFIED':'NOT_VERIFIED',observedPositionSeconds,message:await display.getByTestId('player-status').textContent(),diagnostics};
   results.playerIframeCount=await display.locator('iframe').count();
   assert.ok(results.playerIframeCount<=1,'Only one YouTube iframe');
   const restored=await control.evaluate(async()=>{
@@ -57,11 +64,16 @@ try {
     return response.status;
   });
   assert.equal(restored,200);
-  await control.waitForFunction(async()=>{
+  await control.evaluate(async()=>{
     const config=await window.atfuta.bootstrap();
-    const state=await(await fetch(`${config.baseUrl}/api/v1/player/state`,{headers:{Authorization:`Bearer ${config.token}`}})).json();
-    return state.state==='PAUSED'&&state.desiredState==='PAUSED';
-  },undefined,{timeout:15000});
+    const deadline=Date.now()+15000;
+    while(Date.now()<deadline){
+      const state=await(await fetch(`${config.baseUrl}/api/v1/player/state`,{headers:{Authorization:`Bearer ${config.token}`}})).json();
+      if(state.state==='PAUSED'&&state.desiredState==='PAUSED')return;
+      await new Promise(resolve=>setTimeout(resolve,300));
+    }
+    throw new Error('Restore did not produce observed PAUSED');
+  });
   results.checks.push('Restoring backup while same queue item plays cues PAUSED without autoplay');
   await display.screenshot({path:join(dataDir,'restored.png'),fullPage:true});
   await control.getByRole('button',{name:'Thư viện & phiên'}).click();

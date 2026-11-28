@@ -1,6 +1,20 @@
 # Changelog
 
+## 0.2.0 development — 28/11/2026
+
+- Xác nhận APK 0.1.0 thiếu registrant/camera/secure storage trong DEX; sửa build luôn chạy pub get sau native host và kiểm tra required class_defs. APK 0.1.0 bị thay thế.
+- Thêm camera lifecycle/retry/quyền, secure storage RAM fallback có thông báo; không lưu token plaintext.
+- Thêm pairing bằng mã 6 số one-time hai phút, health diagnostics, IP Wi-Fi thật ưu tiên trước WSL/virtual và cổng mặc định 3210.
+- Thêm trang YouTube chính thức bên trong app, native muted/sandboxed, chọn video rồi Add với title oEmbed của Host. Không DOM scraping/custom result cards không key; Data API text search vẫn cần key.
+- Sửa harness playback để chờ numeric value thật: source desktop-vu3IRu PASS 8 checks, observedPositionSeconds khoảng 5,003 giây. Các check progress cũ không có bằng chứng numeric đủ tin cậy.
+- Root 37 tests/typecheck/build/protocol PASS; native chọn YouTube/title/add/code pairing PASS 3 checks.
+- Flutter analyzer không issue, 21 tests và native APK build PASS; required native classes/chữ ký đã xác minh. APK 0.2.0 có cùng debug certificate để intended upgrade giữ dữ liệu.
+- Windows 0.2.0 installer/portable build PASS; manifest cuối có cả 3 artifacts, main/renderer khớp build. Packaged official in-app search PASS 3 checks; packaged playback PASS 8 checks với numeric position thực khoảng 4,870 giây.
+- Android 11 thật, camera/keystore/WebView mute/LAN, âm thanh, HDMI, 10 thiết bị, clean install và direct portable runtime vẫn NOT_VERIFIED. Không tuyên bố production 1.0.0 hoặc có lần full npm audit mới trong 0.2.0.
+
 ## 0.1.0 development — 28/11/2026
+
+Ghi chú điều chỉnh sau kiểm tra 0.2.0: các kết luận container/chữ ký 0.1.0 không phát hiện plugin native bị thiếu. Numeric progress cũ cũng chưa được harness xác minh đúng. Không dùng các dòng lịch sử dưới đây để chứng minh Android native hoặc progress định lượng đã PASS.
 
 - Thêm Electron Host, Fastify/Socket.IO/SQLite và Flutter Android Remote; giao diện tiếng Việt.
 - Thêm luồng chọn bài không cần API key: mở YouTube chính thức trong trình duyệt rồi dán URL/ID, không scrape. Data API search trong ứng dụng vẫn tùy chọn cấu hình key.

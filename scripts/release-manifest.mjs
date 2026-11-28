@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {extractFile} from '@electron/asar';
 import {normalize} from 'node:path';
 const {version}=JSON.parse(await readFile('package.json','utf8'));
-const files=(await readdir('releases')).filter(name=>name.endsWith('.exe')||name.endsWith('.apk'));
+const files=(await readdir('releases')).filter(name=>name.includes(`-v${version}-`)&&(name.endsWith('.exe')||name.endsWith('.apk')));
 const artifacts=[];
 for(const name of files){const contents=await readFile(`releases/${name}`);artifacts.push({name,bytes:contents.length,sha256:createHash('sha256').update(contents).digest('hex')});}
 const main=await readFile('dist/main.cjs');

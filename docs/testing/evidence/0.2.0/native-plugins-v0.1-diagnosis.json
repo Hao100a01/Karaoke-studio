@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-28T13:42:52.597Z",
+  "metadataPresent": true,
+  "registrantSourcePresent": true,
+  "sourcePlugins": {
+    "registrant": true,
+    "camera": true,
+    "secureStorage": true,
+    "webView": true
+  },
+  "apkDeclaredClasses": {
+    "registrant": false,
+    "camera": false,
+    "secureStorage": false,
+    "webView": false
+  }
+}

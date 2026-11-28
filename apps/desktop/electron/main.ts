@@ -1,10 +1,12 @@
-import { app, BrowserWindow, ipcMain, safeStorage, screen, session, dialog, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, safeStorage, screen, session, dialog } from 'electron';
 import { Bonjour } from 'bonjour-service';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, readdirSync, appendFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { networkInterfaces } from 'node:os';
 import { createServer } from '../../../packages/backend/src/index';
+import {YouTubeBrowser} from './youtube-browser';
+import {rankLanAddresses} from '../../../packages/shared/src/lan-addresses';
 
 app.setName('ATFUTA Karaoke Studio');
 app.setAppUserModelId('com.atfuta.karaoke.studio');
@@ -40,7 +42,7 @@ void app.whenReady().then(async () => {
   if (!apiKey && existsSync(secretPath) && safeStorage.isEncryptionAvailable()) {
     try { apiKey = safeStorage.decryptString(readFileSync(secretPath)); } catch { /* Report configured=false; never log encrypted key or key. */ }
   }
-  const server = await createServer({ databasePath: join(dataDir, 'atfuta.sqlite'), hostToken, getYoutubeApiKey: () => apiKey });
+  const server = await createServer({ databasePath: join(dataDir, 'atfuta.sqlite'), hostToken,version:app.getVersion(), getYoutubeApiKey: () => apiKey });
   const assets = new Map<string, { body: Buffer; mime: string }>();
   const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
   function collect(dir: string, prefix = '') {
@@ -65,19 +67,21 @@ void app.whenReady().then(async () => {
   if (!actualAddress || typeof actualAddress === 'string') throw new Error('Không lấy được cổng local server');
   origin = `http://127.0.0.1:${actualAddress.port}`;
   server.addAllowedOrigin(origin);
+  const youtubeBrowser=new YouTubeBrowser(origin,join(__dirname,'preload.cjs'));
   const discovery=new Bonjour({},()=>{ console.warn('mDNS unavailable; use QR or manual IP pairing.'); });
   discovery.publish({name:`ATFUTA ${actualAddress.port}`,type:'atfuta',protocol:'tcp',port:actualAddress.port,disableIPv6:true,txt:{version:'1',pairing:'required'}});
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
   function trusted(event: Electron.IpcMainInvokeEvent) {
     const sender = event.senderFrame;
-    if (!sender || sender !== event.sender.mainFrame || new URL(sender.url).origin !== origin || ![control?.webContents.id, display?.webContents.id].includes(event.sender.id)) throw new Error('IPC sender không hợp lệ');
+    if (!sender || sender !== event.sender.mainFrame || new URL(sender.url).origin !== origin || ![control?.webContents.id, display?.webContents.id,youtubeBrowser.window?.webContents.id].includes(event.sender.id)) throw new Error('IPC sender không hợp lệ');
   }
   ipcMain.handle('host:bootstrap', event => {
     trusted(event);
     return {
       baseUrl: origin, token: hostToken, configured: Boolean(apiKey), version: app.getVersion(),
-      addresses: Object.values(networkInterfaces()).flatMap(entries => entries ?? []).filter(x => x.family === 'IPv4' && !x.internal).map(x => `http://${x.address}:${actualAddress.port}`),
+      addresses: rankLanAddresses(networkInterfaces(),actualAddress.port).map(x=>x.url),
+      networks: rankLanAddresses(networkInterfaces(),actualAddress.port),
       displays: screen.getAllDisplays().map(d => ({ id: d.id, label: d.label || `Màn hình ${d.id}`, primary: d.id === screen.getPrimaryDisplay().id })),
     };
   });
@@ -91,9 +95,16 @@ void app.whenReady().then(async () => {
   ipcMain.handle('host:search-youtube', async(event,query:unknown)=>{
     trusted(event);
     if(typeof query!=='string'||query.trim().length<1||query.length>150)throw new Error('Nhập tên bài hát hoặc ca sĩ.');
-    const url=new URL('https://www.youtube.com/results');
-    url.searchParams.set('search_query',/karaoke/i.test(query)?query:`${query} karaoke`);
-    await shell.openExternal(url.href);return true;
+    await youtubeBrowser.open(query.trim());return true;
+  });
+  ipcMain.handle('host:youtube-selection',event=>{trusted(event);return youtubeBrowser.selection();});
+  ipcMain.handle('host:youtube-add',async(event)=>{
+    trusted(event);const selected=youtubeBrowser.selection();
+    if(!selected.videoId)throw new Error('Chọn một video trong danh sách YouTube trước khi thêm.');
+    if('loading' in selected&&selected.loading)throw new Error('YouTube đang tải video được chọn. Chờ tải xong rồi thêm bài.');
+    const response=await server.app.inject({url:'/api/v1/queue',method:'POST',headers:{authorization:`Bearer ${hostToken}`},payload:{videoId:selected.videoId,title:selected.title||selected.videoId,revision:server.getState().revision,idempotencyKey:randomUUID()}});
+    if(response.statusCode!==200)throw new Error(response.json().message??'Không thêm được bài hát.');
+    const data=response.json();return {title:data.item.title,duplicate:data.duplicate};
   });
   ipcMain.handle('host:backup',async event=>{
     trusted(event);

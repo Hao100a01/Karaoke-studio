@@ -1,32 +1,24 @@
 # Công việc
 
-Ngày cập nhật: 28/11/2026. Trạng thái phản ánh bằng chứng hiện có; triển khai source và nghiệm thu sản phẩm là hai việc khác nhau.
+Ngày: 28/11/2026. Bản sửa phát triển hiện tại: 0.2.0. DONE dưới đây chỉ áp dụng phạm vi được ghi, không nghiệm thu production 1.0.0.
 
-| ID | Task / owner | Acceptance criteria | Trạng thái |
+| ID | Công việc | Acceptance criteria / bằng chứng | Trạng thái |
 |---|---|---|---|
-| P0-01 | Kiểm kê môi trường / Director | Ghi Node/Git/Flutter/Android SDK và giới hạn | DONE |
-| P0-02 | Nghiên cứu YouTube/Electron / Kiến trúc | Nguồn chính thức, origin/referrer, error153, autoplay | DONE |
-| P0-03 | PRD/architecture/roadmap/ADR / Kiến trúc | Tài liệu tiếng Việt, không giả định PASS | DONE |
-| P0-04 | PoC Electron / Director | Source chạy và lưu event/error thực tế | DONE |
-| P0-05 | Xác minh playback / Director | Video thật, audio/progress, controls, packaged follow-up | TESTING |
-| P1-01 | Monorepo/build/contracts / Director | Build/typecheck và schema/DTO chuẩn đã kiểm tra | DONE |
-| P1-02 | Backend/SQLite/auth/queue nền / Backend | Test transaction/revision/idempotency/RBAC/persist | DONE |
-| P1-03 | Flutter client / Android build | Pub get/analyze, 10 tests và APK cuối build PASS; package/chữ ký đã xác minh | DONE |
-| P1-04 | API schema/OpenAPI/generated Dart | Schema/DTO được kiểm tra và APK build; OpenAPI đầy đủ còn thiếu | IN_PROGRESS |
-| P1-05 | Sessions/library/backup | API và test thật cho foundation | DONE |
-| P1-06 | Auth refresh/provenance | Contract, implementation và test thật | TODO |
-| P1-10 | Guest/Admin role bền vững | Backend 23 tests và packaged native grant/demote PASS; Android vật lý chưa nghiệm thu | DONE |
-| P1-07 | Luồng trình duyệt và dán URL không key | Root tests PASS; native dán URL → queue → player PASS; tìm ngoài không thay Data API search | DONE |
-| P1-08 | UI library/session/backup | Native tạo library/session và restore paused cùng item PASS | DONE |
-| P1-09 | Windows bản phát triển | NSIS/portable cuối có hash, main/renderer khớp build; packaged EXE YyeVNI PASS 8 checks | DONE |
-| P1-11 | Audit dependencies đầy đủ | Override minimatch đã vá; full audit 0 vulnerabilities; packaging và native test PASS | DONE |
-| P2 | Desktop MVP | Luồng không key có; nghiệm thu playback đầy đủ và các chức năng còn thiếu | IN_PROGRESS |
-| P3 | Android MVP | QR/remote/realtime/reconnect trên APK thật | TODO |
-| P4 | Advanced karaoke | HDMI, party/library/devices kiểm chứng | TODO |
-| P5 | PWA | Chỉ sau Desktop/Android MVP | TODO |
-| P6 | Quality/security | Ma trận nghiệm thu và audit có bằng chứng | TODO |
-| P7 | Release 1.0.0 | Windows installer và APK thật, clean install | TODO |
+| P0 | Yêu cầu/kiến trúc/PoC | Có source, docs, source playback numeric thực | DONE |
+| P1 | Foundation backend/SQLite/contracts | Build/typecheck/protocol và root tests chạy thật | DONE |
+| R02-01 | Chẩn đoán APK 0.1.0 | DEX xác nhận thiếu registrant/camera/storage; ghi rõ kiểm tra cũ bỏ sót | DONE |
+| R02-02 | Sửa native plugin build | Pub get sau native host; kiểm tra source và class_defs APK bắt buộc | DONE |
+| R02-03 | Android 0.2.0 source/build | Analyzer 0 issue, 21 tests, APK build/DEX/signature PASS | DONE |
+| R02-04 | Android 11 vật lý | Cập nhật giữ dữ liệu, QR/camera/keystore/LAN/mute/chọn-thêm thực | NOT_VERIFIED |
+| R02-05 | Pairing diagnostics | Mã 6 số one-time 2 phút, health check, Wi-Fi thật ưu tiên; backend tests và E2E | DONE |
+| R02-06 | Chọn YouTube trong app | Desktop native official website/title/add/code E2E 3 checks PASS; không scrape | DONE |
+| R02-07 | Playback numeric | Source 8 checks PASS, observedPositionSeconds=5.00297195803833; audio chưa xác minh | DONE |
+| R02-08 | Windows 0.2.0 đóng gói | Installer/portable, manifest/hash cuối; packaged in-app 3 checks và playback numeric 8 checks PASS | DONE |
+| R02-09 | Tài liệu và bàn giao development | Release 0.2.0, update cả hai app, known-broken 0.1.0, evidence đúng phạm vi | DONE |
+| P2/P3 | Desktop/Android MVP đầy đủ | Các yêu cầu còn thiếu và thiết bị vật lý được nghiệm thu | IN_PROGRESS |
+| P4 | Advanced karaoke | HDMI/hotplug, library/session nâng cao, party mode vật lý | TODO |
+| P5 | PWA | Chỉ sau Desktop và Android MVP ổn định | TODO |
+| P6 | Quality/security | LAN 10 thiết bị, latency, crash recovery, HTTP transport và audit | TODO |
+| P7 | Production 1.0.0 | Clean install/signing/release và toàn bộ acceptance được kiểm chứng | TODO |
 
-Các task triển khai sẽ được tách nhỏ theo contract và kết quả PoC. Không đóng task chỉ vì đã tạo file.
-
-P0-04 DONE chỉ cho PoC tự động: đã thấy PLAYING trong Electron, audio chưa xác minh. P1-02 DONE chỉ cho foundation đã test, không bao gồm backend đầy đủ theo master prompt.
+Auth refresh, session stats, OpenAPI đầy đủ, metadata provenance và production signing chưa hoàn thành. Không có kết quả vật lý thì giữ NOT_VERIFIED; không lấy build/ZIP/signature thay camera hoặc network runtime.

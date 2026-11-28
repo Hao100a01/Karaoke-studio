@@ -24,10 +24,22 @@ void main() {
     test('accepts private IPv4 and retains port', () {
       expect(PairingPayload.normalizeHost('192.168.1.20:3210'), 'http://192.168.1.20:3210');
       final payload = PairingPayload.parse(jsonEncode({
-        'url': 'http://10.0.0.2:3210', 'pairingToken': 'one-time-secret',
+        'url': 'http://10.0.0.2:3210', 'pairingToken': 'one-time-secret-for-tests-only',
       }));
       expect(payload.baseUrl, 'http://10.0.0.2:3210');
-      expect(payload.pairingToken, 'one-time-secret');
+      expect(payload.pairingToken, 'one-time-secret-for-tests-only');
+    });
+    test('manual IPv4 defaults to Host port and normalizes health links', () {
+      expect(PairingPayload.normalizeHost('10.0.4.253'), 'http://10.0.4.253:3210');
+      expect(PairingPayload.normalizeHost('http://10.0.4.253'), 'http://10.0.4.253:3210');
+      expect(PairingPayload.normalizeHost(' http://10.0.4.253:4321/api/v1/health '), 'http://10.0.4.253:4321');
+      expect(() => PairingPayload.normalizeHost('127.0.0.1:3210'), throwsFormatException);
+    });
+    test('short room codes tolerate copied whitespace without changing long tokens', () {
+      expect(PairingPayload.normalizePairingCredential(' 123 456\n'), '123456');
+      expect(PairingPayload.normalizePairingCredential('123-456'), '123456');
+      expect(PairingPayload.normalizePairingCredential('a-long_token-for-tests-123'), 'a-long_token-for-tests-123');
+      expect(() => PairingPayload.normalizePairingCredential('12345'), throwsFormatException);
     });
     test('rejects public hosts, credentials, paths and malformed payloads', () {
       for (final host in ['https://example.com', '8.8.8.8:80',

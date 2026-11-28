@@ -1,0 +1,75 @@
+import {_electron as electron} from 'playwright';
+import {mkdir,mkdtemp,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import assert from 'node:assert/strict';
+await mkdir('artifacts',{recursive:true});const dir=await mkdtemp(resolve('artifacts/v02-'));
+const executable=process.env.ATFUTA_TEST_EXECUTABLE;
+const app=await electron.launch({...(executable?{executablePath:resolve(executable)}:{}),args:executable?[]:['.'],env:{...process.env,ATFUTA_PORT:'0',ATFUTA_DATA_DIR:dir,YOUTUBE_API_KEY:''},timeout:30000});
+const report={at:new Date().toISOString(),checks:[],errors:[]};
+try{
+  const control=await app.firstWindow();control.on('pageerror',error=>report.errors.push(error.message));
+  await control.getByRole('heading',{name:'Sân khấu của bạn'}).waitFor();
+  await control.getByLabel('Tên bài hát hoặc ca sĩ',{exact:true}).fill('sóng gió karaoke');
+  const opened=app.waitForEvent('window');
+  await control.getByRole('button',{name:'Chọn bài trong ứng dụng',exact:true}).click();
+  const browser=await opened;
+  await browser.getByRole('button',{name:'Thêm bài đang chọn',exact:true}).waitFor();
+  assert.equal(await browser.getByRole('button',{name:'Thêm bài đang chọn',exact:true}).isDisabled(),true);
+  await app.evaluate(async({webContents,BrowserWindow})=>{
+    const windowIds=new Set(BrowserWindow.getAllWindows().map(window=>window.webContents.id));
+    const view=webContents.getAllWebContents().find(item=>!windowIds.has(item.id)&&item.getType()==='window');
+    if(!view)throw new Error('Missing isolated YouTube view');
+    if(!view.isLoading()&&view.getURL())return;
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('YouTube load timed out')),30000);
+      view.once('did-finish-load',()=>{clearTimeout(timer);resolve(true);});
+      view.on('did-fail-load',(_event,code,description,_url,isMain)=>{if(isMain&&code!==-3){clearTimeout(timer);reject(new Error(description));}});
+    });
+  });
+  report.browserState=await browser.evaluate(()=>window.atfuta.youtubeSelection());
+  report.controlledPages=app.context().pages().map(page=>page.url());
+  const youtubePage=app.context().pages().find(page=>page.url().startsWith('https://www.youtube.com/results'));
+  if(!youtubePage)throw new Error('YouTube view is not available for visual result validation');
+  await youtubePage.locator('a[href*="/watch?v="]:visible').first().waitFor({state:'visible',timeout:30000});
+  const isolated=await app.evaluate(({webContents,BrowserWindow})=>{
+    const windowIds=new Set(BrowserWindow.getAllWindows().map(window=>window.webContents.id));
+    const view=webContents.getAllWebContents().find(item=>!windowIds.has(item.id)&&item.getType()==='window');
+    if(!view)return null;const preferences=view.getLastWebPreferences();
+    return {url:view.getURL(),muted:view.isAudioMuted(),sandbox:preferences.sandbox,node:preferences.nodeIntegration,preload:preferences.preload??''};
+  });
+  report.pages=await app.evaluate(({webContents})=>webContents.getAllWebContents().map(item=>({id:item.id,type:item.getType(),url:item.getURL()})));
+  report.isolation=isolated;
+  assert.ok(isolated?.muted&&isolated.sandbox&&!isolated.node&&!isolated.preload);
+  report.checks.push('Official YouTube results load inside isolated muted app view, with no host preload/Node access');
+  await browser.screenshot({path:join(dir,'search-toolbar.png'),fullPage:true});
+  const remotePng=await app.evaluate(async({webContents,BrowserWindow})=>{
+    const windowIds=new Set(BrowserWindow.getAllWindows().map(window=>window.webContents.id));
+    const view=webContents.getAllWebContents().find(item=>!windowIds.has(item.id)&&item.getType()==='window');
+    return (await view.capturePage()).toPNG().toString('base64');
+  });
+  await writeFile(join(dir,'youtube-results.png'),Buffer.from(remotePng,'base64'));
+  // Navigate to the public example video as a user selection; no DOM extraction or synthetic metadata.
+  await app.evaluate(async({webContents,BrowserWindow})=>{
+    const windowIds=new Set(BrowserWindow.getAllWindows().map(window=>window.webContents.id));
+    const view=webContents.getAllWebContents().find(item=>!windowIds.has(item.id)&&item.getType()==='window');
+    await view.loadURL('https://www.youtube.com/watch?v=M7lc1UVf-VE');
+  });
+  await browser.getByRole('button',{name:'Thêm bài đang chọn',exact:true}).waitFor({state:'visible'});
+  assert.equal((await browser.evaluate(()=>window.atfuta.youtubeSelection())).videoId,'M7lc1UVf-VE');
+  await browser.getByRole('button',{name:'Thêm bài đang chọn',exact:true}).click();
+  await control.locator('.queue li').first().waitFor();
+  const title=await control.locator('.queue li h3').first().textContent();assert.ok(title&&title!=='M7lc1UVf-VE');
+  report.selectedTitle=title;report.checks.push('Selected real YouTube video adds directly to authoritative queue with automatic title and no copied URL');
+  await control.getByRole('button',{name:'Kết nối & cài đặt'}).click();
+  await control.getByRole('button',{name:'Tạo mã tham gia mới',exact:true}).click();
+  await control.waitForFunction(()=>/^\d{6}$/.test(document.getElementById('pair-code')?.value??''));
+  const code=await control.getByLabel('Mã phòng nhập tay').inputValue();assert.match(code,/^\d{6}$/);
+  const pairedStatus=await control.evaluate(async(joinCode)=>{
+    const config=await window.atfuta.bootstrap();
+    const res=await fetch(`${config.baseUrl}/api/v1/auth/pair`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pairingToken:joinCode,name:'Mã phòng thử',deviceName:'HTTP test'})});
+    return res.status;
+  },code);assert.equal(pairedStatus,200);report.checks.push('Six-digit room code shown by Host pairs successfully through real API');
+  const network=await control.getByLabel('Card mạng và địa chỉ máy tính').inputValue();report.preferredNetwork=network;
+  await control.screenshot({path:join(dir,'connection.png'),fullPage:true});
+}catch(error){report.failure=error.stack;process.exitCode=1;}
+finally{await app.close();await writeFile(join(dir,'results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({artifactDir:dir,...report},null,2));}

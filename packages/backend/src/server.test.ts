@@ -10,7 +10,7 @@ const authorization={authorization:`Bearer ${hostToken}`};
 const servers:ReturnType<typeof createServer>[]=[];
 const folders:string[]=[];
 function setup(path=':memory:') {
-  const server=createServer({databasePath:path,hostToken});servers.push(server);return server;
+  const server=createServer({databasePath:path,hostToken,selectedMetadataProvider:{video:async()=>{throw new Error('No external metadata requests in integration fixtures.');}}});servers.push(server);return server;
 }
 async function pair(server:ReturnType<typeof createServer>,name='Guest') {
   const pairing=await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization});
@@ -63,7 +63,24 @@ describe('server foundation',()=>{
   it('expired pairing tokens cannot join',async()=>{
     const server=createServer({databasePath:':memory:',hostToken,pairingTtlMs:-1});servers.push(server);
     const token=(await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization})).json().pairingToken;
-    expect((await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:token,name:'Late'}})).statusCode).toBe(401);
+    const result=await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:token,name:'Late'}});expect(result.statusCode).toBe(401);expect(result.json().code).toBe('PAIRING_EXPIRED');
+  });
+  it('accepts a six-digit join code and consumes its long QR token at the same time',async()=>{
+    const server=setup();const health=(await server.app.inject('/api/v1/health')).json();expect(health.service).toBe('atfuta-karaoke-host');expect(health.pairingTokenTtlSeconds).toBe(120);
+    const issued=(await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization})).json();expect(issued.joinCode).toMatch(/^\d{6}$/);
+    expect((await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:` ${issued.joinCode} `,name:'Manual'}})).statusCode).toBe(200);
+    const consumed=await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:issued.pairingToken,name:'Duplicate'}});expect(consumed.statusCode).toBe(401);expect(consumed.json().code).toBe('PAIRING_USED');
+    const invalid=await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:'000000',name:'Wrong'}});expect(invalid.statusCode).toBe(401);expect(invalid.json().code).toBe('PAIRING_INVALID');
+    const reverse=(await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization})).json();
+    await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:reverse.pairingToken,name:'QR'}});
+    expect((await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:reverse.joinCode,name:'Duplicate code'}})).json().code).toBe('PAIRING_USED');
+  });
+  it('uses selected-video metadata without a Data API key and falls back gracefully when metadata fails',async()=>{
+    const server=createServer({databasePath:':memory:',hostToken,selectedMetadataProvider:{video:async videoId=>{if(videoId==='dQw4w9WgXcQ')throw new Error('test unavailable');return {videoId,title:'Tên bài đã chọn',channel:'Channel',thumbnail:'',durationSeconds:0};}}});servers.push(server);
+    const metadata=await server.app.inject({url:'/api/v1/songs/M7lc1UVf-VE',headers:authorization});expect(metadata.statusCode).toBe(200);expect(metadata.json().title).toBe('Tên bài đã chọn');
+    const selected=await add(server);expect(selected.json().item.title).toBe('Tên bài đã chọn');
+    const fallback=await server.app.inject({method:'POST',url:'/api/v1/queue',headers:authorization,payload:{videoId:'dQw4w9WgXcQ',title:'Tên do người dùng chọn',revision:1,idempotencyKey:'metadata-fallback-0001'}});expect(fallback.statusCode).toBe(200);expect(fallback.json().item.title).toBe('Tên do người dùng chọn');expect(fallback.json().item.durationSeconds).toBe(0);
+    expect((await server.app.inject({url:'/api/v1/songs/search?q=karaoke',headers:authorization})).json().code).toBe('YOUTUBE_KEY_REQUIRED');
   });
   it('retries do not duplicate items and stale concurrent revisions conflict',async()=>{
     const server=setup();

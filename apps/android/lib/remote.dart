@@ -2,21 +2,24 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+import 'connection_diagnostics.dart';
 import 'models.dart';
+import 'session_store.dart';
 
 final remoteProvider = NotifierProvider<RemoteController, RemoteState>(RemoteController.new);
 
 class RemoteState {
   const RemoteState({this.connection, this.snapshot = const RoomSnapshot(),
-    this.connected = false, this.busy = false, this.error});
+    this.connected = false, this.busy = false, this.error, this.notice});
   final SavedConnection? connection;
   final RoomSnapshot snapshot;
   final bool connected;
   final bool busy;
   final String? error;
+  final String? notice;
   String get currentRole {
     final id = connection?.deviceId;
     for (final device in snapshot.devices) {
@@ -27,13 +30,16 @@ class RemoteState {
   bool get canControl => connected && ['host', 'admin'].contains(currentRole);
   RemoteState copy({RoomSnapshot? snapshot, bool? connected, bool? busy, String? error}) =>
     RemoteState(connection: connection, snapshot: snapshot ?? this.snapshot,
-      connected: connected ?? this.connected, busy: busy ?? this.busy, error: error);
+      connected: connected ?? this.connected, busy: busy ?? this.busy, error: error, notice: notice);
 }
 
 class RemoteController extends Notifier<RemoteState> {
-  RemoteController({Dio? api}) : _api = api;
-  static const _storageKey = 'atfuta.connection.v1';
-  final _storage = const FlutterSecureStorage();
+  RemoteController({Dio? api, Dio Function(String)? apiFactory, SessionStore? sessionStore})
+    : _api = api, _apiFactory = apiFactory ?? _createApi, _storage = sessionStore ?? const SecureSessionStore();
+  final SessionStore _storage;
+  final Dio Function(String) _apiFactory;
+  static Dio _createApi(String baseUrl) => Dio(BaseOptions(baseUrl: baseUrl,
+    connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 12)));
   final _random = Random.secure();
   Dio? _api;
   io.Socket? _socket;
@@ -47,10 +53,10 @@ class RemoteController extends Notifier<RemoteState> {
 
   Future<void> restore() async {
     try {
-      final raw = await _storage.read(key: _storageKey);
+      final raw = await _storage.read();
       if (raw == null || _disposed) return;
       final connection = SavedConnection.fromJson(jsonDecode(raw) as Json);
-      _activate(connection);
+      activateConnection(connection);
     } catch (_) {
       if (!_disposed) state = state.copy(error: 'Không thể khôi phục kết nối. Hãy tham gia lại.');
     }
@@ -61,36 +67,64 @@ class RemoteController extends Notifier<RemoteState> {
       throw const FormatException('Tên người hát cần từ 1 đến 60 ký tự.');
     }
     final baseUrl = PairingPayload.normalizeHost(address);
+    final credential = PairingPayload.normalizePairingCredential(pairingToken);
     state = state.copy(busy: true);
-    final api = Dio(BaseOptions(baseUrl: '$baseUrl/api/v1',
-      connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 12)));
+    final api = _apiFactory('$baseUrl/api/v1');
     try {
       final response = await api.post<Json>('/auth/pair', data: {
-        'pairingToken': pairingToken.trim(), 'name': name.trim(), 'deviceName': 'ATFUTA Android',
+        'pairingToken': credential, 'name': name.trim(), 'deviceName': 'ATFUTA Android',
       });
-      final data = response.data!;
-      final device = data['device'] as Json;
+      final data = response.data;
+      final device = data?['device'];
+      if (data == null || device is! Json || data['token'] is! String ||
+          (data['token'] as String).isEmpty || device['id'] is! String ||
+          (device['id'] as String).isEmpty) {
+        throw const FormatException('Host trả phiên kết nối không hợp lệ. [PAIR_RESPONSE]');
+      }
       final connection = SavedConnection(baseUrl, data['token'] as String,
         name.trim(), device['id'] as String, device['role'] as String? ?? 'guest');
-      await _storage.write(key: _storageKey, value: jsonEncode(connection.toJson()));
-      if (!_disposed) _activate(connection);
+      String? notice;
+      try { await _storage.write(jsonEncode(connection.toJson())); }
+      catch (error) {
+        notice = 'Đã nhận phiên kết nối. Điện thoại chưa lưu được phiên an toàn; lần mở app sau cần nhập mã mới. Không lưu token dạng văn bản. [${storageFailureCode(error)}]';
+      }
+      if (!_disposed) activateConnection(connection, notice: notice);
     } on DioException catch (error) {
-      if (!_disposed) state = state.copy(busy: false, error: _message(error));
+      if (!_disposed) state = state.copy(busy: false, error: hostRequestFailure(error, baseUrl));
+      rethrow;
+    } on FormatException catch (error) {
+      if (!_disposed) state = state.copy(busy: false, error: error.message);
       rethrow;
     } catch (_) {
       if (!_disposed) state = state.copy(busy: false,
-        error: 'Không lưu được phiên hoặc dữ liệu máy chủ không tương thích. Hãy thử tham gia lại.');
+        error: 'Host đã phản hồi nhưng app chưa khởi tạo được kết nối. Cập nhật lại APK và dùng mã phòng mới. [CONNECTION_INIT]');
       rethrow;
     } finally { api.close(); }
   }
 
-  void _activate(SavedConnection connection) {
+  Future<String> checkHost(String address) async {
+    final baseUrl = PairingPayload.normalizeHost(address);
+    final api = _apiFactory('$baseUrl/api/v1');
+    try {
+      final response = await api.get<Json>('/health');
+      if (response.data?['service'] == 'atfuta-karaoke-host') {
+        return 'Đã liên lạc được ATFUTA Host tại $baseUrl. Hãy dùng mã phòng mới trong 2 phút.';
+      }
+      if (response.data?['status'] == 'ok' && response.data?['version'] == '0.1.0') {
+        return 'Host 0.1 đã phản hồi. Cập nhật Windows lên 0.2 để dùng mã phòng 6 số.';
+      }
+      throw const FormatException('Địa chỉ này phản hồi nhưng không nhận diện được ATFUTA Host. [WRONG_SERVICE]');
+    } on DioException catch (error) { throw FormatException(hostRequestFailure(error, baseUrl)); }
+    finally { api.close(); }
+  }
+
+  @protected
+  void activateConnection(SavedConnection connection, {String? notice}) {
     _socket?.dispose();
     _api?.close(force: true);
-    _api = Dio(BaseOptions(baseUrl: '${connection.baseUrl}/api/v1',
-      connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 12),
-      headers: {'Authorization': 'Bearer ${connection.token}'}));
-    state = RemoteState(connection: connection);
+    _api = _apiFactory('${connection.baseUrl}/api/v1');
+    _api!.options.headers['Authorization'] = 'Bearer ${connection.token}';
+    state = RemoteState(connection: connection, notice: notice);
     final socket = io.io(connection.baseUrl, io.OptionBuilder()
       .setTransports(['websocket']).disableAutoConnect().enableForceNew()
       .setAuth({'token': connection.token}).enableReconnection()
@@ -148,6 +182,13 @@ class RemoteController extends Notifier<RemoteState> {
       .map((e) => Song.fromJson(e as Json)).toList(growable: false);
   }
 
+  Future<Song> video(String videoId) async {
+    final api = _api;
+    if (api == null) throw StateError('Chưa kết nối máy chủ.');
+    final response = await api.get<Json>('/songs/$videoId');
+    return Song.fromJson(response.data!);
+  }
+
   String _key() => List.generate(24, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 
   Future<void> add(Song song) => _mutate('/queue', {'videoId': song.videoId, 'title': song.title});
@@ -180,7 +221,7 @@ class RemoteController extends Notifier<RemoteState> {
   Future<void> disconnect() async {
     _socket?.dispose(); _socket = null;
     _api?.close(force: true); _api = null;
-    await _storage.delete(key: _storageKey);
+    try { await _storage.clear(); } catch (_) { /* Session is still removed from memory. */ }
     if (!_disposed) state = const RemoteState();
   }
 

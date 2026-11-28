@@ -14,4 +14,19 @@ if ($LASTEXITCODE -ne 0) { throw 'flutter create thất bại.' }
 Copy-Item -LiteralPath (Join-Path $generatedPath 'android') -Destination $nativePath -Recurse
 Copy-Item -LiteralPath (Join-Path $projectRoot 'platform/AndroidManifest.xml') -Destination (Join-Path $nativePath 'app/src/main/AndroidManifest.xml') -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'platform/MainActivity.kt') -Destination (Join-Path $nativePath 'app/src/main/kotlin/studio/atfuta/atfuta_remote/MainActivity.kt') -Force
-Write-Output 'Đã tạo Android host bằng template Flutter đang cài. Tiếp tục: flutter pub get; flutter analyze; flutter test; flutter build apk --debug'
+Copy-Item -LiteralPath (Join-Path $projectRoot 'platform/MutedWebViewPlugin.kt') -Destination (Join-Path $nativePath 'app/src/main/kotlin/studio/atfuta/atfuta_remote/MutedWebViewPlugin.kt') -Force
+$webkitDependency = @'
+
+dependencies {
+    implementation("androidx.webkit:webkit:1.18.0")
+}
+'@
+[System.IO.File]::AppendAllText((Join-Path $nativePath 'app/build.gradle.kts'), $webkitDependency, [System.Text.UTF8Encoding]::new($false))
+Push-Location -LiteralPath $projectRoot
+try {
+    & flutter pub get
+    if ($LASTEXITCODE -ne 0) { throw 'pub get thất bại; native plugin chưa được tạo đầy đủ.' }
+} finally {
+    Pop-Location
+}
+Write-Output 'Đã tạo Android host và native plugin metadata. Tiếp tục: flutter analyze; flutter test; flutter build apk --debug'

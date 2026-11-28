@@ -1,5 +1,7 @@
 # Cài Android Remote 0.1.0 development
 
+**Không dùng APK 0.1.0 nữa:** bản này thiếu native camera/secure storage plugins đã xác nhận. Xem [cập nhật Host và Android 0.2.0](UPGRADE-0.2.0.md), cùng chữ ký debug để intended upgrade giữ dữ liệu. Phần dưới chỉ giữ thông tin lịch sử.
+
 Đã build APK thật và xác minh cấu trúc/chữ ký bằng Android tools chính thức. Đây là bản **development ký Android Debug**, chưa phải APK release production 1.0.0 và chưa được chạy trên thiết bị thật trong phiên phát triển này.
 
 Đây là APK cuối sau sửa thứ tự đồng bộ; analyzer không issue và 10 unit/widget tests PASS. Kích thước/hash dưới đây khớp manifest bàn giao.

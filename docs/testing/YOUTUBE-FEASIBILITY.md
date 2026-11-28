@@ -1,6 +1,6 @@
 # Kiểm chứng khả thi YouTube / Electron
 
-Ngày nghiên cứu: 28/11/2026. Kết luận hiện tại: **đã quan sát PLAYING trong Electron thật; audio và nghiệm thu playback đầy đủ còn NOT_VERIFIED**. Tài liệu chính thức không phải chứng nhận cho bản đóng gói này.
+Ngày nghiên cứu: 28/11/2026. Kết luận 0.2.0: **packaged Electron đã quan sát PLAYING và numeric position thực khoảng 4,870 giây; audio và nghiệm thu playback đầy đủ còn NOT_VERIFIED**. Source trước đó đo khoảng 5,003 giây trong lần chạy riêng. Harness cũ chưa chờ async đúng và báo cáo cũ thiếu số thực, nên không dùng để chứng minh progress định lượng. Tài liệu chính thức không phải chứng nhận cho bản đóng gói này.
 
 ## Kết quả nghiên cứu
 
@@ -24,17 +24,17 @@ Ngày nghiên cứu: 28/11/2026. Kết luận hiện tại: **đã quan sát PLA
 
 | Trường | Giá trị |
 |---|---|
-| Revision / build | Source 0.1.0, Vite build PASS; xem results JSON |
-| Windows / Electron / Chromium | Windows hiện tại, Electron45.5.0 / Chromium156.0.8078.109 |
-| Origin / referrer policy | Runtime ready origin `http://127.0.0.1:53116`; policy strict-origin-when-cross-origin |
-| Video ID / thời điểm | M7lc1UVf-VE, 28/11/2026 07:28 UTC |
+| Revision / build | Packaged 0.2.0, main/renderer khớp build; xem manifest/results JSON |
+| Windows / Electron / Chromium | Windows hiện tại, Electron 45.5.0 / Chromium 156.0.8078.109 |
+| Origin / referrer policy | Runtime ready origin `http://127.0.0.1:62782`; policy strict-origin-when-cross-origin |
+| Video ID / thời điểm | M7lc1UVf-VE, 28/11/2026 14:19 UTC |
 | onReady | Quan sát trong Electron thật |
-| PLAYING + progress + audio | PLAYING và progress ít nhất 3 giây quan sát; audio NOT_VERIFIED |
+| PLAYING + progress + audio | PLAYING, observedPositionSeconds=4.869964062942505; audio NOT_VERIFIED |
 | Pause / seek / volume | NOT_VERIFIED |
 | ENDED → bài kế tiếp | NOT_VERIFIED |
 | Error / autoplay blocked | NOT_VERIFIED |
-| Bản đóng gói | NOT_VERIFIED |
+| Bản đóng gói | Packaged executable native smoke PASS; clean install/direct portable wrapper NOT_VERIFIED |
 
 Không ghi PASS dựa trên HTTP 200 của iframe_api, screenshot trang hoặc unit test mock.
 
-Bằng chứng packaged EXE cuối: [results JSON](../../artifacts/desktop-YyeVNI/results.json), ảnh cùng thư mục. `errors: []`, `playerIframeCount: 1`, progress ít nhất 3 giây và restore cùng item về PAUSED; đây là smoke test ứng dụng thực, chưa phải nghiệm thu toàn bộ nội dung/điều khiển/âm thanh hay installer clean-machine. Xem [phân biệt source/packaged/portable](EVIDENCE-2026-11-28.md).
+Bằng chứng packaged 0.2.0: [results JSON](../../artifacts/desktop-ujpLYu/results.json), ảnh cùng thư mục. `errors: []`, `playerIframeCount: 1`, numeric position thực 4.869964062942505 giây; đây là smoke test ứng dụng thực, chưa phải nghiệm thu âm thanh/thiết bị/installer clean-machine. Xem [bằng chứng 0.2.0](EVIDENCE-0.2.0.md) để phân biệt source và packaged build.

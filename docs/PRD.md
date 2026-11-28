@@ -8,9 +8,9 @@ Ngày lập: 28/11/2026. Slogan: **Your Music. Your Party. Your Karaoke.**
 
 ## Người dùng và luồng chính
 
-1. Host mở ứng dụng, chọn network interface và màn hình phát. API key riêng là tùy chọn cho tìm kiếm/metadata trong ứng dụng; không có key có thể tìm bằng trang YouTube chính thức rồi dán liên kết.
-2. Khách dùng Android quét QR có token ngắn hạn, nhập tên rồi nhận session token quyền Guest.
-3. Mọi truy vấn Data API đi qua Host; kết quả không chứa key. Luồng không key mở trang YouTube trong trình duyệt ngoài, người dùng chọn rồi dán URL; ứng dụng không scrape kết quả.
+1. Host mở ứng dụng, chọn card Wi-Fi thật và màn hình phát. API key là tùy chọn cho Data API search; 0.2.0 không key vẫn duyệt trang YouTube chính thức ngay trong app, chọn video rồi xác nhận Add.
+2. Khách dùng Android quét QR hoặc mã 6 số ngắn hạn, nhập tên rồi nhận session token Guest. QR/code dùng một lần trong hai phút.
+3. Mọi truy vấn Data API đi qua Host, không chứa key ở client. Luồng không key dùng official embedded website, không scrape DOM/kết quả; Host lấy oEmbed cho video người dùng đã chọn. Dán URL vẫn là fallback.
 4. Khách gửi yêu cầu thêm bài có idempotency key. Host kiểm tra quyền/giới hạn, ghi transaction, tăng revision rồi phát sự kiện.
 5. Một player IFrame duy nhất hiển thị trên màn hình phát. Thao tác Play của người dùng đáp ứng autoplay policy; state thực tế từ player cập nhật về Host.
 6. Kết thúc bài chuyển bài theo cấu hình. Khởi động lại khôi phục queue nhưng không tự phát âm thanh.
@@ -52,4 +52,4 @@ AI DJ, voice control, chấm điểm microphone, cloud, multi-room, mixer/ESP32 
 
 ## Phụ thuộc bắt buộc
 
-Internet tới YouTube; API key đã bật YouTube Data API nếu dùng tìm kiếm trong ứng dụng; Flutter/Android SDK để build; Windows có môi trường GUI để chạy Electron; thiết bị Android và màn hình HDMI cho kiểm thử vật lý. Thiếu key không chặn luồng tìm ngoài/dán URL. Thiếu điều kiện kiểm thử một tiêu chí không cho phép tự đánh dấu PASS tiêu chí đó.
+Internet tới YouTube; API key đã bật YouTube Data API nếu dùng card kết quả riêng; Flutter/Android SDK để build; Windows có GUI; thiết bị Android và HDMI cho kiểm thử vật lý. Thiếu key không chặn official website trong app/chọn video/Add hoặc dán URL. Android WebView phải hỗ trợ native mute trước khi load search browser; unsupported có fallback/cập nhật thủ công. Thiếu điều kiện kiểm thử không cho phép tự đánh dấu PASS.

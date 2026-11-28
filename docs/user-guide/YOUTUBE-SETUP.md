@@ -1,6 +1,6 @@
 # Chuẩn bị YouTube API
 
-API key là **tùy chọn**, dùng cho danh sách kết quả tìm kiếm và metadata bên trong Host. Nếu chưa có key, dùng [Tìm trên YouTube rồi dán liên kết](QUICKSTART.md); không cần key cho IFrame playback. Chưa có key hợp lệ thì riêng chức năng tìm kiếm Data API trong ứng dụng ở trạng thái NOT_VERIFIED.
+API key là **tùy chọn**, dùng cho tìm kiếm Data API với danh sách card riêng và metadata đầy đủ bên trong Host. Bản 0.2.0 không key vẫn [duyệt trang YouTube chính thức trong app, chọn video rồi thêm](UPGRADE-0.2.0.md); Host lấy oEmbed chính thức cho video đã chọn. Không cần key cho IFrame playback. Chưa có key hợp lệ thì riêng tìm kiếm Data API chưa được nghiệm thu.
 
 1. Đăng nhập [Google Cloud Console](https://console.cloud.google.com/), tạo hoặc chọn project của bạn.
 2. Bật **YouTube Data API v3** trong API Library của project.

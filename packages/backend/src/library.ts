@@ -2,15 +2,14 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Store } from '../../database/src/index.js';
-import type { Song, YouTubeProvider } from '../../youtube-provider/src/index.js';
+import type { Song } from '../../youtube-provider/src/index.js';
 import { ApiError } from './errors.js';
 
 type User={id:string;name:string;role:'host'|'guest'|'admin'};
 type PlaylistRow={id:string;owner_id:string;name:string;created_at:string};
 const videoId=z.string().regex(/^[A-Za-z0-9_-]{11}$/);
-export function registerLibrary(app:FastifyInstance,store:Store,actor:(request:FastifyRequest)=>User,youtube:YouTubeProvider,hasKey:()=>boolean) {
+export function registerLibrary(app:FastifyInstance,store:Store,actor:(request:FastifyRequest)=>User,metadata:(videoId:string)=>Promise<Song>) {
   const now=()=>new Date().toISOString();
-  const metadata=async(id:string):Promise<Song>=>hasKey()?youtube.video(id):{videoId:id,title:id,channel:'',thumbnail:`https://i.ytimg.com/vi/${id}/mqdefault.jpg`,durationSeconds:0};
   const owned=(id:string,user:User):PlaylistRow=>{
     const list=store.db.prepare('SELECT * FROM playlists WHERE id=?').get(id) as PlaylistRow|undefined;
     if(!list)throw new ApiError(404,'NOT_FOUND','Không tìm thấy playlist.');

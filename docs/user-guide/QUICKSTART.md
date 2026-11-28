@@ -1,40 +1,32 @@
-# Bắt đầu sử dụng bản phát triển 0.1.0
+# Bắt đầu với ATFUTA 0.2.0
 
-## Chọn bài khi chưa có API Key
+**Cập nhật cả Windows Host và Android Remote lên 0.2.0.** APK 0.1.0 thiếu plugin camera/secure storage đã xác nhận. Xem [hướng dẫn cập nhật đầy đủ](UPGRADE-0.2.0.md); không cần gỡ Android cũ, bản mới cùng package/chữ ký debug để intended upgrade giữ dữ liệu.
 
-Bạn vẫn có thể chọn và phát video bằng luồng sau; không cần tạo YouTube Data API key để bắt đầu.
+## Kết nối điện thoại
 
-1. Mở ATFUTA Host, vào **Phòng karaoke**.
-2. Nhập tên bài hát hoặc ca sĩ, chọn **Tìm trên YouTube**. Ứng dụng mở trang tìm kiếm YouTube chính thức bằng trình duyệt mặc định và tự thêm từ khóa karaoke.
-3. Chọn video trong trình duyệt, sao chép liên kết từ thanh địa chỉ hoặc nút Chia sẻ của YouTube.
-4. Quay lại ATFUTA, dán vào **URL YouTube hoặc Video ID**, chọn **Thêm video**. Nhận liên kết youtube.com/youtu.be hoặc ID 11 ký tự; URL không hợp lệ sẽ bị từ chối.
-5. Chọn **Mở màn hình karaoke**, rồi bấm **Phát** ở thanh điều khiển. Nếu YouTube chặn autoplay, bấm **Cho phép phát video** ngay trên màn hình karaoke.
+1. Đóng Windows Host/Portable 0.1.0 rồi mở Host 0.2.0.
+2. Vào **Kết nối & cài đặt → Điện thoại tham gia**, chọn IP **Wi-Fi thật**, tránh WSL/VPN hoặc mục ghi mạng ảo.
+3. Bấm **Tạo mã tham gia mới**. Mã 6 số và QR dùng một lần trong hai phút.
+4. Android 0.2.0: quét QR hoặc nhập IP/cổng và mã 6 số. Chỉ nhập IP dùng cổng 3210; nếu Host dùng cổng khác phải nhập đúng.
+5. Camera lỗi: mở quyền ứng dụng, bật Camera rồi thử lại; nhập mã tay vẫn dùng được.
+6. Nếu chưa kết nối, bấm **Kiểm tra kết nối tới PC** hoặc mở health URL hiển thị trên Host trong trình duyệt điện thoại. JSON service atfuta-karaoke-host nghĩa là đã tới Host; không mở được thì kiểm tra mạng/IP/cổng/AP Isolation/quyền mạng riêng của Windows.
 
-Đây là tìm kiếm **bên ngoài trong trình duyệt**, không phải danh sách kết quả tìm kiếm bên trong ATFUTA. Ứng dụng không scrape kết quả và không dùng API không chính thức. Khi chưa có key, tên bài, channel, thumbnail và thời lượng chưa được xác minh đầy đủ; queue có thể hiển thị ID thay tên. Quyền phát, nhúng và hạn chế nội dung do YouTube quyết định. Có Internet vẫn là điều kiện phát video.
+Không mở router ra Internet. HTTP LAN chưa mã hóa, chỉ dùng Wi-Fi riêng tin cậy. Native camera/keystore/LAN trên Android 11 của người dùng vẫn cần kiểm tra lại sau nâng cấp.
 
-Để có kết quả tìm kiếm và metadata trong ứng dụng, bạn có thể cấu hình key sau theo [hướng dẫn tùy chọn](YOUTUBE-SETUP.md). Key không phải điều kiện bắt buộc cho luồng dán liên kết/IFrame.
+## Chọn bài không cần API key
 
-## Thư viện và phiên karaoke
+Windows: nhập tên bài và bấm **Chọn bài trong ứng dụng**. Android: **Tìm bài → Tìm và chọn bài trong ứng dụng**. Duyệt giao diện YouTube chính thức ngay trong ATFUTA, chọn video, kiểm tra tên rồi bấm **Thêm bài đang chọn**. Không cần mở browser ngoài hoặc copy URL.
 
-Trong **Thư viện & phiên**:
+Host lấy metadata oEmbed chính thức của video được chọn. Đây là trang YouTube nhúng, không scrape DOM/danh sách kết quả và không phải card kết quả tùy biến không key. Tìm kiếm Data API dạng card riêng vẫn cần key tùy chọn. Cách dán URL/ID vẫn có sẵn.
 
-- Dán URL/ID để lưu hoặc bỏ yêu thích, rồi thêm lại vào hàng chờ.
-- Tạo playlist cá nhân với mỗi dòng một liên kết hoặc phân tách bằng dấu phẩy; thêm tối đa 50 bài từ playlist mỗi lần.
-- Tạo/kết thúc Party Session, xem phiên đã lưu và lịch sử đã hát.
-- Chọn hàng chờ **Theo thứ tự thêm** hoặc **Luân phiên người hát**, rồi bấm áp dụng.
+Browser chọn bài được mute. Nếu Android System WebView chưa hỗ trợ mute, app không tải trang đó và yêu cầu bạn cập nhật WebView; có thể dán URL thay thế. Máy tính là nơi phát nhạc.
 
-Các mục này là dữ liệu cục bộ của ATFUTA, không phải lượt thích/playlist/lịch sử trên tài khoản YouTube. Không cần đăng nhập YouTube vào ATFUTA. Một số chức năng nâng cao như thống kê chi tiết session, kéo thả và role Admin động chưa hoàn thiện.
+Mở màn hình karaoke trên Host và bấm phát; nếu YouTube chặn autoplay, cho phép phát trực tiếp trên cửa sổ karaoke.
 
-## Sao lưu và khôi phục
+## Thư viện và sao lưu
 
-Vào **Kết nối & cài đặt → Sao lưu & khôi phục**. **Lưu backup** mở hộp thoại chọn tệp JSON. Backup chứa hàng chờ, thư viện, lịch sử và sessions; không chứa API key hoặc token thiết bị.
+**Thư viện & phiên** quản lý favorites, playlist, lịch sử, session và standard/fair queue cục bộ. Đây không phải dữ liệu tương tác trên tài khoản YouTube.
 
-**Khôi phục từ tệp** mở hộp thoại chọn JSON và yêu cầu xác nhận thay dữ liệu hiện tại. Hủy nếu cần giữ dữ liệu đang có. Tệp phải đúng schema và dưới 16 MiB. Khôi phục không tự phát video có âm thanh; bạn chủ động cho phép phát. Metadata cũ được loại theo chính sách foundation, nên một số tiêu đề có thể cần lấy lại.
+**Kết nối & cài đặt → Sao lưu & khôi phục** xuất JSON hoặc chọn tệp restore có xác nhận. Restore thay dữ liệu ứng dụng và không tự phát audio; backup không có API key hoặc token thiết bị.
 
-## Kết nối Android và màn hình phụ
-
-Máy tính/điện thoại cần cùng Wi-Fi tin cậy. Trong **Kết nối & cài đặt**, chọn địa chỉ LAN đúng và tạo QR một lần, hiệu lực hai phút, mỗi thiết bị một QR. Đã có Android development APK cuối build thành công, analyzer và 10 tests PASS. Xem [cài Android APK](ANDROID-INSTALL.md) và [trạng thái source](../../apps/android/README.md). Chưa kiểm tra kết nối trên điện thoại thật.
-
-Android đã có **Tìm trên YouTube** qua trình duyệt/ứng dụng ngoài và dán URL/ID để thêm qua Host khi không có key. APK đã build nhưng chưa chạy trên thiết bị thật; không tự thêm bài chỉ vì nhận liên kết chia sẻ.
-
-Chọn màn hình xuất video rồi mở màn hình karaoke. Chỉ một player phát; cửa sổ điều khiển không tạo âm thanh thứ hai. HDMI/hotplug trên thiết bị thật chưa được nghiệm thu. HTTP LAN hiện chưa mã hóa, chỉ dùng mạng riêng tin cậy; không mở cổng router.
+Bản development 0.2.0 chưa nghiệm thu điện thoại thật, âm thanh, HDMI, 10 thiết bị, clean install hoặc direct portable runtime. Xem [release notes](../releases/0.2.0.md).

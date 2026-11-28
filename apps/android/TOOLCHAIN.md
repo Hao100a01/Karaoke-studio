@@ -1,4 +1,21 @@
-# Khả năng kiểm chứng Android — 28/11/2026
+# Android toolchain và kiểm chứng 0.2 — 28/11/2026
+
+## Kết quả hiện tại: 0.2.0
+
+- Flutter 3.50.1/Dart 3.14.0 portable, JDK 17.0.21.1+2.
+- Analyzer: PASS, 0 issues, 13.0 giây. Flutter unit/widget tests: 21/21 PASS.
+- Build debug: PASS, Gradle 248.4 giây. Artifact: `releases/ATFUTA-Karaoke-Remote-v0.2.0-development.apk` tại monorepo root.
+- Dung lượng: 188,670,928 bytes; SHA256 `efa4c7497f6dc7b01c5d9b6ea8090db63584d868056d9d5dea0db787695234ba`.
+- Manifest: package `studio.atfuta.atfuta_remote`, version 0.2.0/code 2, minSdk 24, targetSdk 36.
+- ZIP, manifest/classes/resources, ba ABI Flutter và chữ ký Android Debug: PASS. Certificate SHA256 giống 0.1: `bb4240f7c92d14417994249a8424d77d5ffb343e3f6c4edb6ef8c85f00608294`.
+- DEX class definitions: có `GeneratedPluginRegistrant`, camera, secure storage, WebView, MainActivity và native mute bridge; tất cả PASS.
+- Cài/nâng cấp, QR camera, secure storage Android 11, WebView mute và LAN trên điện thoại thật: **NOT_VERIFIED**. Các test scanner dùng fake platform và test chọn bài dùng fake service; không phải kết quả vật lý.
+
+## Nguyên nhân lỗi APK 0.1
+
+Direct Node fs xác nhận 0.1 chưa có `.flutter-plugins-dependencies` hoặc registrant source. Đọc DEX class definitions của APK 0.1 xác nhận thiếu registrant, MobileScannerPlugin và FlutterSecureStoragePlugin. Build 0.1 đã kiểm tra ZIP/package/chữ ký nhưng bỏ sót native plugin, nên các kết quả đó không chứng minh camera hoặc secure storage hoạt động.
+
+Host Android được tạo sau lần `pub get` đầu tiên, các lần build tiếp theo dùng `--no-pub`. Sau khi chạy `pub get` với Android host đã có, metadata và registrant được sinh đúng. Build runner 0.2 luôn chạy `pub get`, strict preflight registrant, và strict kiểm tra DEX sau build; bước inspect APK cũng bắt buộc kiểm tra này. Báo cáo chẩn đoán APK cũ: `.artifacts/native-plugins-v0.1-diagnosis.json`.
 
 ## Quan sát môi trường
 
@@ -38,7 +55,9 @@ Giải nén bằng `Expand-Archive` và sao chép `Copy-Item` ban đầu bị ho
 
 Đã kiểm tra `source.properties`: Platform API 36 r2, Build Tools 36.0.0, Platform Tools 37.0.3, NDK 28.2.13676358. Đường dẫn SDK ngoài workspace đã được người dùng cho phép; không cài công cụ cấp hệ thống hoặc đổi PATH toàn cục.
 
-## Kết quả Flutter đã chạy
+Build native plugin 0.2 tự yêu cầu thêm SDK Platform 35 và CMake 3.22.1. Gradle cài chúng trong cùng SDK portable, kiểm tra giấy phép tiêu chuẩn đã có; không chấp nhận thỏa thuận mới hoặc 7 giấy phép không liên quan.
+
+## Milestone 0.1 — kết quả lịch sử
 
 - Flutter 3.50.1 stable/Dart 3.14.0 portable đã bootstrap bởi Director.
 - `flutter pub get`: PASS, 77 dependency resolve và lockfile tạo thành công.
@@ -47,9 +66,11 @@ Giải nén bằng `Expand-Archive` và sao chép `Copy-Item` ban đầu bị ho
 - Android host chính thức đã sinh và áp manifest/native channels. Build APK debug đầu tiên PASS (Gradle 588 giây); build lại sau sửa stateVersion PASS (Gradle 16.8 giây).
 - Flutter SDK source kiểm tra SDK path chứa khoảng trắng và báo không hỗ trợ NDK. Director đã giải quyết bằng SDK portable tại `D:/atfuta-karaoke-sdk` được cấp quyền riêng.
 
-## Kiểm tra APK cuối
+## Kiểm tra APK 0.1 — chưa kiểm native plugin tại thời điểm đó
 
 `scripts/inspect-apk.mjs` đã kiểm tra ZIP central directory, AndroidManifest/classes/resources, ba thư viện Flutter native ABI, package ID qua Android `aapt` và chữ ký qua `apksigner`. Các bước đều PASS.
+
+Kết quả lịch sử dưới đây chỉ áp dụng các kiểm tra vừa nêu. 0.1 đã được thay thế bởi 0.2 vì thiếu native plugin. Script inspect hiện tại đã bổ sung kiểm tra plugin DEX bắt buộc.
 
 - File bàn giao: `releases/ATFUTA-Karaoke-Remote-v0.1.0-development.apk` tại monorepo root.
 - Dung lượng: 202,016,385 bytes; SHA256 `bac13fd001b43d1634413f3ffc1dc7a401a79a6e2de5eb726ea590dc6a47fc6e`.
@@ -62,4 +83,6 @@ Giải nén bằng `Expand-Archive` và sao chép `Copy-Item` ban đầu bị ho
 
 Đã đối chiếu API MobileScanner errorBuilder 2 đối số, Socket.IO OptionBuilder websocket/auth/reconnection và multicast_dns lookup timeout theo API docs package chính thức. Đã sửa nhánh lỗi lưu phiên để form không mắc kẹt ở trạng thái bận.
 
-Đây là review tĩnh, không thay cho Dart analyzer hoặc test. Root đã thêm generator Zod sang Dart wire DTO; domain models sử dụng file sinh, test fixture cập nhật đầy đủ schema. Kiểm tra sinh contract bằng Node không thay thế Dart compile.
+Root đã thêm generator Zod sang Dart wire DTO; domain models sử dụng file sinh. 0.2 bổ sung kiểm thử thật ở cấp Dart cho fallback session trong RAM khi secure storage lỗi, phân biệt parse/network/storage, mặc định port 3210, mã phòng 6 số, camera permission/lifecycle, lựa chọn video/metadata đến sai thứ tự và không tự enqueue trước xác nhận.
+
+WebView packages được pin 4.14.1; AndroidX WebKit 1.18.0. Mute dùng public `webViewIdentifier`, `WebViewFlutterAndroidExternalApi.getWebView(FlutterPluginBinding,id)` và feature-gated `WebViewCompat.setAudioMuted` trước khi tải trang từ xa. Không có DOM scraping hoặc JavaScript injection. SDK công bố API này được đối chiếu trước triển khai; khả năng mute trên Android System WebView của thiết bị người dùng vẫn cần kiểm tra thật.

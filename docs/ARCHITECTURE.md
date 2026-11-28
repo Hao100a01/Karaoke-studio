@@ -1,5 +1,9 @@
 # Kiến trúc hệ thống
 
+## Bổ sung 0.2.0
+
+Build Android phải chạy pub get sau khi native host tồn tại, kiểm tra registrant source và class_defs trong DEX. APK 0.1.0 đã thiếu camera/storage plugins, nên ZIP/chữ ký không thay kiểm tra native integration. Browser chọn bài dùng trang YouTube chính thức: Desktop WebContentsView sandbox/mute không Node/preload; Android WebView kiểm tra mute native trước load. Không scrape DOM/danh sách kết quả; Host dùng oEmbed cho video được chọn, Data API text search vẫn cần key. Pairing QR và mã 6 số alias one-time hai phút; lựa chọn network ưu tiên card Wi-Fi thật trước WSL/virtual. Chi tiết và giới hạn ở [release 0.2.0](releases/0.2.0.md).
+
 Tài liệu này phân biệt **thiết kế mục tiêu** với trạng thái thực hiện ở [PROGRESS](../PROGRESS.md). Sơ đồ không phải bằng chứng mọi thành phần đã được triển khai.
 
 Foundation0.1.0 hiện có Electron/React, Fastify/Socket.IO, `node:sqlite` và Flutter source. Contract Zod tại packages/protocol sinh JSON Schema/Dart DTO/OpenAPI một phần. Player đã tách commandAction/desiredState khỏi state quan sát qua report. Xem [API thực tế](api/README.md). Delta events, OpenAPI đầy đủ và nghiệm thu cross-platform vẫn cần hoàn thiện.

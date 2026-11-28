@@ -2,10 +2,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import 'discovery.dart';
 import 'models.dart';
 import 'remote.dart';
+import 'scanner_screen.dart';
+import 'youtube_browser.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,6 +91,8 @@ class _RemoteShellState extends ConsumerState<RemoteShell> {
             child: Icon(remote.connected ? Icons.wifi : Icons.wifi_off))),
       ]),
       body: SafeArea(child: Column(children: [
+        if (remote.notice != null) Padding(padding: const EdgeInsets.all(12),
+          child: Semantics(liveRegion: true, child: Text(remote.notice!))),
         if (remote.error != null) MaterialBanner(
           content: Text(remote.error!), actions: [TextButton(
             onPressed: () => ref.read(remoteProvider.notifier).sync(),
@@ -121,6 +124,8 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
   final _name = TextEditingController();
   String? _error;
   bool _discovering = false;
+  bool _checking = false;
+  String? _hostStatus;
   List<String> _hosts = [];
   @override
   void dispose() { _address.dispose(); _token.dispose(); _name.dispose(); super.dispose(); }
@@ -132,6 +137,8 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
     try {
       final payload = PairingPayload.parse(raw);
       setState(() { _address.text = payload.baseUrl; _token.text = payload.pairingToken; _error = null; });
+    } on FormatException catch (error) {
+      setState(() => _error = error.message);
     } catch (_) {
       setState(() => _error = 'Mã QR không hợp lệ. Hãy quét mã trên ATFUTA Host.');
     }
@@ -155,9 +162,23 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
     setState(() => _error = null);
     try {
       await ref.read(remoteProvider.notifier).pair(_address.text, _token.text, _name.text);
+    } on FormatException catch (error) {
+      if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) setState(() => _error = ref.read(remoteProvider).error ?? 'Không tham gia được phòng. Hãy kiểm tra thông tin.');
     }
+  }
+
+  Future<void> _checkHost() async {
+    setState(() { _checking = true; _hostStatus = null; _error = null; });
+    try {
+      final message = await ref.read(remoteProvider.notifier).checkHost(_address.text);
+      if (mounted) setState(() => _hostStatus = message);
+    } on FormatException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Chưa kiểm tra được Host. Hãy kiểm tra IP Wi-Fi và cổng trên PC.');
+    } finally { if (mounted) setState(() => _checking = false); }
   }
 
   @override
@@ -188,15 +209,24 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
               validator: (value) => value == null || value.trim().isEmpty ? 'Nhập tên của bạn.' : null),
             const SizedBox(height: 16),
             TextFormField(controller: _address, keyboardType: TextInputType.url,
-              autocorrect: false, decoration: const InputDecoration(labelText: 'Địa chỉ máy chủ', hintText: '192.168.1.20:3210'),
+              autocorrect: false, decoration: const InputDecoration(labelText: 'IP Wi-Fi của máy tính', hintText: '10.0.4.253:3210', helperText: 'Nếu chỉ nhập IP, app dùng cổng 3210.'),
               textInputAction: TextInputAction.next, validator: (value) {
                 try { PairingPayload.normalizeHost(value ?? ''); return null; }
                 on FormatException catch (error) { return error.message; }
               }),
             const SizedBox(height: 16),
+            OutlinedButton.icon(onPressed: busy || _checking ? null : _checkHost,
+              icon: const Icon(Icons.network_check), label: Text(_checking ? 'Đang kiểm tra…' : 'Kiểm tra kết nối tới PC')),
+            if (_hostStatus != null) Padding(padding: const EdgeInsets.only(top: 12),
+              child: Semantics(liveRegion: true, child: Text(_hostStatus!))),
+            const SizedBox(height: 16),
             TextFormField(controller: _token, autocorrect: false, enableSuggestions: false,
-              decoration: const InputDecoration(labelText: 'Mã tham gia từ máy tính'),
-              validator: (value) => value == null || value.trim().isEmpty ? 'Nhập mã tham gia.' : null),
+              decoration: const InputDecoration(labelText: 'Mã phòng 6 số', helperText: 'Mã mới trên PC có hiệu lực 2 phút; cũng có thể dán token từ QR.'),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return 'Nhập mã tham gia.';
+                try { PairingPayload.normalizePairingCredential(value); return null; }
+                on FormatException catch (error) { return error.message; }
+              }),
             const SizedBox(height: 24),
             if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 16),
               child: Semantics(liveRegion: true, child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)))),
@@ -206,28 +236,6 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
         ]),
     ))));
   }
-}
-
-class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({super.key});
-  @override
-  State<ScannerScreen> createState() => _ScannerScreenState();
-}
-
-class _ScannerScreenState extends State<ScannerScreen> {
-  bool _done = false;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Quét mã QR tham gia')),
-    body: SafeArea(child: MobileScanner(onDetect: (capture) {
-      if (_done) return;
-      for (final barcode in capture.barcodes) {
-        final value = barcode.rawValue;
-        if (value != null) { _done = true; Navigator.of(context).pop(value); break; }
-      }
-    }, errorBuilder: (context, error) => const Center(child: Padding(
-      padding: EdgeInsets.all(24), child: Text('Không mở được camera. Quay lại và nhập địa chỉ, mã tham gia thủ công.'))))),
-  );
 }
 
 class HomeScreen extends ConsumerWidget {
@@ -302,7 +310,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       final songs = await ref.read(remoteProvider.notifier).search(query);
       if (mounted && generation == _generation) setState(() => _songs = songs);
     } catch (_) {
-      if (mounted && generation == _generation) setState(() => _error = 'Tìm kiếm trong phòng chưa sẵn sàng. Bạn vẫn có thể tìm trên YouTube rồi dán liên kết để thêm bài.');
+      if (mounted && generation == _generation) setState(() => _error = 'Tìm kiếm trực tiếp của Host chưa sẵn sàng. Bấm Tìm và chọn bài trong ứng dụng để duyệt YouTube và thêm bài ngay tại đó.');
     } finally {
       if (mounted && generation == _generation) setState(() => _loading = false);
     }
@@ -317,6 +325,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     } on PlatformException {
       if (mounted) setState(() => _error = 'Không mở được YouTube. Hãy tìm bài bằng trình duyệt rồi dán liên kết vào đây.');
     }
+  }
+
+  Future<void> _browseYoutube() async {
+    final query = _query.text.trim();
+    if (query.isEmpty) return;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => YoutubeBrowserScreen(query: query)));
   }
 
   Future<void> _addDirect() async {
@@ -345,11 +360,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         decoration: const InputDecoration(labelText: 'Tên bài hát, liên kết hoặc mã video YouTube',
           prefixIcon: Icon(Icons.search))),
       const SizedBox(height: 8),
-      const Text('Bạn có thể tìm trên YouTube, sao chép liên kết rồi dán vào đây để thêm bài.'),
+      const Text('Mở YouTube trong ứng dụng, chọn một video rồi bấm Thêm bài đang chọn. Không cần sao chép liên kết.'),
       const SizedBox(height: 16),
       Wrap(spacing: 12, runSpacing: 12, children: [
+        FilledButton.icon(onPressed: _query.text.trim().isEmpty ? null : _browseYoutube,
+          icon: const Icon(Icons.search), label: const Text('Tìm và chọn bài trong ứng dụng')),
         OutlinedButton.icon(onPressed: _query.text.trim().isEmpty ? null : _openYoutube,
-          icon: const Icon(Icons.open_in_new), label: const Text('Tìm trên YouTube')),
+          icon: const Icon(Icons.open_in_new), label: const Text('Mở YouTube bên ngoài')),
         FilledButton.icon(onPressed: !connected || directId == null || _adding.contains(directId) ? null : _addDirect,
           icon: const Icon(Icons.add_circle_outline), label: const Text('Thêm bài từ liên kết / mã video')),
       ]),
@@ -437,7 +454,7 @@ class ProfileScreen extends ConsumerWidget {
       const SizedBox(height: 24),
       ListTile(title: const Text('Máy chủ'), subtitle: Text(connection.baseUrl)),
       ListTile(title: const Text('Quyền'), subtitle: Text(state.currentRole == 'guest' ? 'Khách' : 'Quản trị')),
-      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.1.0 · Bản phát triển chưa nghiệm thu')),
+      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.2.0 · Bản phát triển chưa nghiệm thu')),
       const SizedBox(height: 24),
       OutlinedButton.icon(onPressed: () => ref.read(remoteProvider.notifier).disconnect(),
         icon: const Icon(Icons.logout), label: const Text('Rời phòng và xóa phiên kết nối')),

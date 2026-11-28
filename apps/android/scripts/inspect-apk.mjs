@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyNativePlugins } from './verify-native-plugins.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const android = resolve(root, 'apps/android');
@@ -10,6 +11,7 @@ const apk = resolve(android, 'build/app/outputs/flutter-apk/app-debug.apk');
 const artifacts = resolve(android, '.artifacts');
 const sdk = 'D:/atfuta-karaoke-sdk';
 const data = await readFile(apk);
+const nativePlugins = await verifyNativePlugins({ strict: true });
 if (data.readUInt32LE(0) !== 0x04034b50) throw new Error('APK is not a ZIP archive.');
 let end = -1;
 for (let cursor = data.length - 22; cursor >= Math.max(0, data.length - 65557); cursor--) {
@@ -61,6 +63,6 @@ const result = { checkedAt: new Date().toISOString(), apk, bytes: data.length,
   sha256: createHash('sha256').update(data).digest('hex'), zipEntries: entries.length,
   flutterLibraries, manifestAndDexPresent: true, packageIdVerified: true,
   signingVerified: true, signingMode: 'Android Debug', productionRelease: false,
-  deviceExecution: 'NOT_VERIFIED' };
+  deviceExecution: 'NOT_VERIFIED', nativePlugins: nativePlugins.apkDeclaredClasses };
 await writeFile(resolve(artifacts, 'apk-inspection.json'), JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 2));

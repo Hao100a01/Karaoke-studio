@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.wifi.WifiManager
 import android.net.Uri
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,6 +16,9 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (!flutterEngine.plugins.has(MutedWebViewPlugin::class.java)) {
+            flutterEngine.plugins.add(MutedWebViewPlugin())
+        }
         pendingSharedText = sharedText(intent)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "studio.atfuta/share")
         shareChannel?.setMethodCallHandler { call, result ->
@@ -25,6 +29,20 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "studio.atfuta/camera")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "openSettings") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName")))
+                    result.success(null)
+                } catch (error: Exception) {
+                    result.error("SETTINGS_UNAVAILABLE", "Không mở được quyền ứng dụng.", null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "studio.atfuta/youtube")
             .setMethodCallHandler { call, result ->
                 if (call.method != "openYouTubeSearch") {

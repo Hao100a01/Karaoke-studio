@@ -2,6 +2,8 @@
 
 Ma trận này đánh giá sản phẩm đầy đủ, khác các kiểm tra phần mềm đã PASS trong [báo cáo evidence](EVIDENCE-2026-11-28.md). Unit/integration test không tự nghiệm thu thiết bị, âm thanh hoặc cài installer trên máy sạch.
 
+0.2.0: xem [bằng chứng mới](EVIDENCE-0.2.0.md). APK 0.1.0 thiếu native plugins đã xác nhận; các kiểm tra cũ không chứng minh camera/keystore. Numeric progress mới được đo thực khoảng 5,003 giây, không dựa check text cũ. Android 11 vật lý vẫn cần kiểm thử lại.
+
 | ID | Tiêu chí | Bằng chứng cần lưu | Trạng thái |
 |---|---|---|---|
 | A01 | Cài/chạy Windows 10/11 tương thích | Clean-machine install, phiên bản OS, log | NOT_VERIFIED |
@@ -23,7 +25,7 @@ Ma trận này đánh giá sản phẩm đầy đủ, khác các kiểm tra ph�
 | A17 | Không lộ API key | Review bundle/log/network/QR/backup | NOT_VERIFIED |
 | A18 | Video không cho phát | Lỗi thực tế, thông báo và chính sách skip | NOT_VERIFIED |
 | A19 | Không lỗi nghiêm trọng | Báo cáo test bắt buộc, bugs đóng | NOT_VERIFIED |
-| A20 | Installer và APK thật | Cả 3 artifacts thật đã build/hash; APK debug signing/package verified, packaged EXE 8 checks PASS | PASS cho artifacts development; install/device NOT_VERIFIED |
+| A20 | Installer và APK thật | Cả 3 artifacts 0.2.0 có manifest/hash; APK DEX/native/signature verified; packaged Windows search/playback tests PASS | PASS cho development artifacts; install/device NOT_VERIFIED |
 
 ## Cách đo realtime
 

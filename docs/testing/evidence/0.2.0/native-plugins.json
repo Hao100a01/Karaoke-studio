@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-28T13:50:49.252Z",
+  "metadataPresent": true,
+  "registrantSourcePresent": true,
+  "sourcePlugins": {
+    "registrant": true,
+    "camera": true,
+    "secureStorage": true,
+    "webView": true
+  },
+  "apkDeclaredClasses": {
+    "registrant": true,
+    "camera": true,
+    "secureStorage": true,
+    "webView": true,
+    "mainActivity": true,
+    "nativeMuteBridge": true
+  }
+}

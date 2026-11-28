@@ -1,4 +1,4 @@
-# API foundation 0.1.0
+# API foundation 0.2.0
 
 Nguồn routes thực tế: `packages/backend/src/index.ts` và `library.ts`. Schema nguồn chuẩn tại `packages/protocol/src/index.ts`; `npm run protocol:generate` sinh [JSON Schema](../../packages/protocol/generated/schema.json), [OpenAPI một phần](../../packages/protocol/generated/openapi.json) và Dart DTO. `npm run protocol:check` phát hiện drift. OpenAPI hiện chỉ mô tả state/player-state, chưa toàn bộ API.
 
@@ -8,10 +8,10 @@ REST trừ health/info/pair yêu cầu `Authorization: Bearer <token>`. Host tok
 
 | Method / path | Quyền | Input / output chính |
 |---|---|---|
-| GET /api/v1/health | Public | status/version/schemaVersion |
+| GET /api/v1/health | Public | status,service=atfuta-karaoke-host,version,schemaVersion,instanceId,serverTime,pairingRequired,pairingTokenTtlSeconds |
 | GET /api/v1/server/info | Public | name/version/pairingRequired |
-| POST /api/v1/auth/pairing | Host | Tạo pairingToken/expiresAt |
-| POST /api/v1/auth/pair | Public + pairing | pairingToken,name,deviceName? → token/expiresAt/device |
+| POST /api/v1/auth/pairing | Host | Tạo pairingToken,joinCode 6 số,expiresAt; token/code là alias dùng một lần |
+| POST /api/v1/auth/pair | Public + pairing | pairingToken nhận token QR hoặc mã 6 số,name,deviceName? → token/expiresAt/device |
 | GET /api/v1/state | Session | revision,queue,player,devices |
 | GET /api/v1/queue | Session | revision,items |
 | POST /api/v1/queue | Session | videoId,title?,revision,idempotencyKey → item,duplicate,revision |
@@ -24,7 +24,7 @@ REST trừ health/info/pair yêu cầu `Authorization: Bearer <token>`. Host tok
 | GET /api/v1/queue/mode | Session | mode standard/fair |
 | POST /api/v1/queue/mode | Host/Admin | mode,revision,idempotencyKey |
 | GET /api/v1/songs/search | Session | Query q,pageToken?,karaoke? → provider results |
-| GET /api/v1/songs/:videoId | Session | Metadata chính thức, cần key |
+| GET /api/v1/songs/:videoId | Session | Metadata Data API nếu có key; oEmbed chính thức cho video đã chọn nếu không key |
 | GET /api/v1/player/state | Session | PlayerState |
 | POST /api/v1/player/:action | Host/Admin | play/pause/stop/next/previous/replay/seek/volume/mute |
 | POST /api/v1/player/report | Host player | state,positionSeconds?,durationSeconds?,videoId?,queueItemId?,error? |
@@ -53,9 +53,9 @@ Mutation queue yêu cầu revision hiện tại và idempotencyKey8–128ký t�
 
 Giới hạn foundation:500bài queue, tối đa50session còn hiệu lực, request body32KiB. Rate limit chia auth/API theo IP. CORS/origin allowlist được kiểm tra riêng, không thay auth.
 
-Khi không cấu hình key, thêm video ID trực tiếp cho PoC dùng title do người dùng nhập hoặc videoId, duration0 và metadata chưa xác minh. Tìm kiếm không trả dữ liệu demo, báo thiếu key rõ ràng. Không coi fallback này là kết quả YouTube Data API.
+Khi không key, metadata của video đã chọn dùng oEmbed chính thức; duration chưa có được coi là chưa biết. Fallback title/ID không được gọi là kết quả Data API. Text search vẫn cần key, không trả dữ liệu demo hoặc scrape kết quả.
 
-Desktop cung cấp IPC `host:search-youtube` để mở trang tìm kiếm chính thức trong browser mặc định, sau đó nhận URL/ID được dán. Đây không phải endpoint search thay thế hoặc API không key; `/songs/search` vẫn dùng Data API chính thức. Không gửi shell command/URL tùy ý qua bridge; main tạo HTTPS URL từ query đã kiểm tra.
+Desktop 0.2.0 cung cấp IPC tìm/chọn bài trong trang YouTube chính thức qua WebContentsView sandbox/mute, không Node/preload, không scrape DOM. Native toolbar chỉ nhận video người dùng đang chọn rồi xác nhận Add; Host lấy metadata oEmbed chính thức của video đó. Đây không phải custom search API không key; `/songs/search` dạng text vẫn dùng Data API chính thức. Android có luồng WebView native mute trước tải trang và dán URL fallback.
 
 ## Socket.IO thực tế
 

@@ -49,19 +49,28 @@ class PairingPayload {
       throw const FormatException('Mã QR không đúng định dạng ATFUTA.');
     }
     final host = value['url'] ?? value['baseUrl'];
-    final token = value['pairingToken'];
+    final token = value['pairingToken'] ?? value['joinCode'];
     if (host is! String || token is! String || token.isEmpty || token.length > 512) {
       throw const FormatException('Mã QR thiếu địa chỉ hoặc mã tham gia.');
     }
-    return PairingPayload(normalizeHost(host), token);
+    return PairingPayload(normalizeHost(host), normalizePairingCredential(token));
+  }
+
+  static String normalizePairingCredential(String text) {
+    var value = text.replaceAll(RegExp(r'[\s\u200B\uFEFF]+'), '');
+    if (RegExp(r'^\d{3}[-–]\d{3}$').hasMatch(value)) value = value.replaceAll(RegExp('[-–]'), '');
+    if (!RegExp(r'^(?:[0-9]{6}|[A-Za-z0-9_-]{20,128})$').hasMatch(value)) {
+      throw const FormatException('Nhập mã phòng 6 chữ số hoặc token đầy đủ từ máy tính.');
+    }
+    return value;
   }
 
   static String normalizeHost(String text) {
-    final raw = text.trim();
+    final raw = text.trim().replaceAll(RegExp(r'[\s\u200B\uFEFF]+'), '');
     final uri = Uri.tryParse(raw.contains('://') ? raw : 'http://$raw');
     if (uri == null || !['http', 'https'].contains(uri.scheme) ||
         uri.userInfo.isNotEmpty || uri.query.isNotEmpty || uri.fragment.isNotEmpty ||
-        !['', '/'].contains(uri.path) || uri.port < 1 || uri.port > 65535) {
+        !['', '/', '/api/v1', '/api/v1/', '/api/v1/health'].contains(uri.path) || uri.port < 1 || uri.port > 65535) {
       throw const FormatException('Nhập địa chỉ IPv4 và cổng của máy chủ.');
     }
     final octets = uri.host.split('.').map(int.tryParse).toList();
@@ -70,11 +79,15 @@ class PairingPayload {
     }
     final a = octets[0]!;
     final b = octets[1]!;
+    if (a == 127) {
+      throw const FormatException('127.x là địa chỉ của điện thoại. Hãy nhập IP Wi-Fi của máy tính.');
+    }
     if (!(a == 10 || (a == 172 && b >= 16 && b <= 31) ||
-        (a == 192 && b == 168) || a == 127)) {
+        (a == 192 && b == 168))) {
       throw const FormatException('Chỉ kết nối máy chủ trong mạng LAN tin cậy.');
     }
-    return '${uri.scheme}://${uri.host}:${uri.port}';
+    final port = uri.hasPort ? uri.port : uri.scheme == 'https' ? 443 : 3210;
+    return '${uri.scheme}://${uri.host}:$port';
   }
 }
 

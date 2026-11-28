@@ -1,10 +1,10 @@
 import Fastify from 'fastify';
 import type { FastifyRequest } from 'fastify';
 import { Server } from 'socket.io';
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z, ZodError } from 'zod';
 import { Store,expireMetadata } from '../../database/src/index.js';
-import { OfficialYouTubeProvider, ProviderError } from '../../youtube-provider/src/index.js';
+import { OfficialYouTubeProvider, ProviderError, YouTubeOEmbedProvider } from '../../youtube-provider/src/index.js';
 import type { YouTubeProvider } from '../../youtube-provider/src/index.js';
 import type { Song,QueueItem,PlayerState,ServerState } from '../../protocol/src/index.js';
 import { ApiError } from './errors.js';
@@ -15,7 +15,7 @@ export type { Song,QueueItem,PlayerStatus,PlayerState,DeviceState,ServerState } 
 export type PlayerCommand = PlayerState['commandAction'];
 type Actor = {id:string;name:string;role:'host'|'guest'|'admin';expiresAt:number};
 type DeviceRow = {id:string;name:string;device_name:string;created_at:string;blocked:number;role:'guest'|'admin'};
-export interface ServerOptions {databasePath:string;hostToken:string;youtubeApiKey?:string;getYoutubeApiKey?:()=>string|undefined;roomName?:string;pairingTtlMs?:number;allowedOrigins?:string[];youtubeProvider?:YouTubeProvider;logger?:boolean;sessionTtlMs?:number}
+export interface ServerOptions {databasePath:string;hostToken:string;version?:string;youtubeApiKey?:string;getYoutubeApiKey?:()=>string|undefined;roomName?:string;pairingTtlMs?:number;allowedOrigins?:string[];youtubeProvider?:YouTubeProvider;selectedMetadataProvider?:{video:(videoId:string)=>Promise<Song>};logger?:boolean;sessionTtlMs?:number}
 const hash = (value:string) => createHash('sha256').update(value).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
 const keySchema = z.string().min(8).max(128);
@@ -33,8 +33,17 @@ export function createServer(options:ServerOptions) {
   const origins = new Set(options.allowedOrigins ?? []);
   const io = new Server(app.server,{maxHttpBufferSize:32768,serveClient:false,cors:{origin:[...origins],credentials:false}});
   const youtube = options.youtubeProvider ?? new OfficialYouTubeProvider(options.getYoutubeApiKey??options.youtubeApiKey);
+  const selectedMetadata=options.selectedMetadataProvider??new YouTubeOEmbedProvider();
+  const hasDataApi=()=>Boolean(options.getYoutubeApiKey?.()||options.youtubeApiKey||options.youtubeProvider);
+  const selectedSong=async(videoId:string,title?:string):Promise<Song>=>{
+    if(hasDataApi())return youtube.video(videoId);
+    try{return await selectedMetadata.video(videoId);}catch{return {videoId,title:title??videoId,channel:'',thumbnail:`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,durationSeconds:0};}
+  };
   let sessionId = (store.db.prepare('SELECT id FROM karaoke_sessions WHERE ended_at IS NULL ORDER BY started_at DESC LIMIT 1').get() as {id:string}|undefined)?.id??randomUUID();
-  const pairing = new Map<string,number>();
+  const instanceId=randomUUID();
+  const pairing = new Map<string,{expiresAt:number;aliases:string[]}>();
+  const consumedPairing=new Map<string,number>();
+  let failedPairing={count:0,reset:Date.now()+60000};
   const rate = new Map<string,{count:number;reset:number}>();
   const online = new Map<string,number>();
   const socketTimers = new Map<string,ReturnType<typeof setTimeout>>();
@@ -119,25 +128,32 @@ export function createServer(options:ServerOptions) {
     else if(++current.count>(key.endsWith(':auth')?30:600)) throw new ApiError(429,'RATE_LIMIT','Quá nhiều yêu cầu. Hãy thử lại sau.');
     if(rate.size>10000) for(const [entry,value] of rate) if(value.reset<Date.now()) rate.delete(entry);
   });
-  app.get('/api/v1/health',async()=>({status:'ok',version:'0.1.0',schemaVersion:1}));
-  app.get('/api/v1/server/info',async()=>({name:options.roomName??'ATFUTA Karaoke Studio',version:'0.1.0',pairingRequired:true}));
+  app.get('/api/v1/health',async()=>({status:'ok',service:'atfuta-karaoke-host',version:options.version??'0.2.0',schemaVersion:1,instanceId,serverTime:now(),pairingRequired:true,pairingTokenTtlSeconds:Math.max(0,Math.round((options.pairingTtlMs??120000)/1000))}));
+  app.get('/api/v1/server/info',async()=>({name:options.roomName??'ATFUTA Karaoke Studio',version:options.version??'0.2.0',pairingRequired:true}));
   app.post('/api/v1/auth/pairing',async(request)=>{
     host(request); const token=secret(); const expiresAt=Date.now()+(options.pairingTtlMs??120000);
-    for(const [key,expiry] of pairing) if(expiry<Date.now()) pairing.delete(key);
-    if(pairing.size>=20) pairing.clear(); pairing.set(hash(token),expiresAt);
-    return {pairingToken:token,expiresAt};
+    for(const [key,record] of pairing) if(record.expiresAt<Date.now()) pairing.delete(key);
+    for(const [key,expiry] of consumedPairing)if(expiry<Date.now())consumedPairing.delete(key);
+    let joinCode:string;do{joinCode=String(randomInt(100000,1000000));}while(pairing.has(hash(joinCode))||consumedPairing.has(hash(joinCode)));
+    if(pairing.size>=40)pairing.clear();
+    const aliases=[hash(token),hash(joinCode)];const record={expiresAt,aliases};for(const alias of aliases)pairing.set(alias,record);
+    return {pairingToken:token,joinCode,expiresAt};
   });
   app.post('/api/v1/auth/pair',async(request)=>{
-    const body=z.object({pairingToken:z.string().min(20).max(128),name:z.string().trim().min(1).max(60),deviceName:z.string().trim().max(100).optional()}).parse(request.body);
-    const tokenHash=hash(body.pairingToken);const expiry=pairing.get(tokenHash);
-    if(!expiry||expiry<Date.now()) throw new ApiError(401,'PAIRING_EXPIRED','Mã tham gia không hợp lệ hoặc đã hết hạn.');
+    const body=z.object({pairingToken:z.string().trim().min(6).max(128).refine(value=>/^\d{6}$/.test(value)||value.length>=20),name:z.string().trim().min(1).max(60),deviceName:z.string().trim().max(100).optional()}).parse(request.body);
+    if(failedPairing.reset<Date.now())failedPairing={count:0,reset:Date.now()+60000};
+    if(failedPairing.count>=100)throw new ApiError(429,'PAIRING_ATTEMPTS_LIMIT','Có quá nhiều lần nhập mã sai. Hãy đợi một phút rồi thử lại.');
+    const tokenHash=hash(body.pairingToken);const record=pairing.get(tokenHash);
+    if(consumedPairing.has(tokenHash)){failedPairing.count++;throw new ApiError(401,'PAIRING_USED','Mã tham gia đã được dùng cho một thiết bị. Hãy tạo mã QR mới trên máy tính.');}
+    if(!record){failedPairing.count++;throw new ApiError(401,'PAIRING_INVALID','Mã tham gia không đúng hoặc đã hết hạn. Kiểm tra mã hoặc tạo mã QR mới trên máy tính.');}
+    if(record.expiresAt<Date.now()){failedPairing.count++;throw new ApiError(401,'PAIRING_EXPIRED','Mã tham gia đã hết hạn sau hai phút. Hãy tạo mã QR mới trên máy tính.');}
     if((store.db.prepare('SELECT COUNT(*) AS count FROM auth_sessions WHERE expires_at>?').get(Date.now()) as {count:number}).count>=50) throw new ApiError(409,'ROOM_FULL','Phòng đã đủ thiết bị.');
     const id=randomUUID();const token=secret();const createdAt=now();const expiresAt=Date.now()+(options.sessionTtlMs??12*3600000);
     store.transaction(()=>{
       store.db.prepare('INSERT INTO devices(id,name,device_name,created_at) VALUES(?,?,?,?)').run(id,body.name,body.deviceName??'Android',createdAt);
       store.db.prepare('INSERT INTO auth_sessions VALUES(?,?,?)').run(hash(token),id,expiresAt);
     });
-    pairing.delete(tokenHash);broadcast('device:updated');
+    for(const alias of record.aliases){pairing.delete(alias);consumedPairing.set(alias,Math.max(record.expiresAt,Date.now()+120000));}while(consumedPairing.size>200)consumedPairing.delete(consumedPairing.keys().next().value!);broadcast('device:updated');
     return {token,expiresAt,device:{id,name:body.name,deviceName:body.deviceName??'Android',role:'guest',connectedAt:createdAt}};
   });
   app.get('/api/v1/state',async(request)=>{actor(request);return state();});
@@ -158,11 +174,11 @@ export function createServer(options:ServerOptions) {
   app.get('/api/v1/songs/search',async(request)=>{
     actor(request);const body=z.object({q:z.string().trim().min(1).max(150),pageToken:z.string().max(300).optional(),karaoke:z.enum(['true','false']).optional()}).parse(request.query);
     const direct=/^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(body.q);
-    if(direct) return {items:[await youtube.video(direct[1]!)]};
+    if(direct) return {items:[await (hasDataApi()?youtube:selectedMetadata).video(direct[1]!)]};
     const query=body.karaoke==='false'||/karaoke/i.test(body.q)?body.q:`${body.q} karaoke`;
     return youtube.search(query,body.pageToken);
   });
-  app.get('/api/v1/songs/:videoId',async(request)=>{actor(request);return youtube.video(videoIdSchema.parse((request.params as {videoId:string}).videoId));});
+  app.get('/api/v1/songs/:videoId',async(request)=>{actor(request);return (hasDataApi()?youtube:selectedMetadata).video(videoIdSchema.parse((request.params as {videoId:string}).videoId));});
   app.post('/api/v1/queue',async(request)=>{
     const by=actor(request);const body=addSchema.parse(request.body);
     const recorded=store.db.prepare('SELECT fingerprint,result FROM idempotency_keys WHERE actor=? AND key=?').get(by.id,body.idempotencyKey) as {fingerprint:string;result:string}|undefined;
@@ -171,7 +187,7 @@ export function createServer(options:ServerOptions) {
       return JSON.parse(recorded.result) as unknown;
     }
     // Metadata comes from the official API when configured; direct IDs remain usable for the feasibility PoC.
-    const song=options.getYoutubeApiKey?.()||options.youtubeApiKey||options.youtubeProvider?await youtube.video(body.videoId):{videoId:body.videoId,title:body.title??body.videoId,channel:'',thumbnail:`https://i.ytimg.com/vi/${body.videoId}/mqdefault.jpg`,durationSeconds:0};
+    const song=await selectedSong(body.videoId,body.title);
     Object.assign(by,actor(request)); // Recheck blocking and guest limits after asynchronous metadata requests.
     const result=mutate(by,body,'queue:add',{videoId:body.videoId},()=>{
       const items=queue();if(items.length>=500) throw new ApiError(409,'QUEUE_FULL','Danh sách đã đạt giới hạn 500 bài.');
@@ -184,7 +200,7 @@ export function createServer(options:ServerOptions) {
     const fingerprint=hash(JSON.stringify({action:'queue:batch',payload:{videoIds:body.videoIds}}));
     const prior=store.db.prepare('SELECT fingerprint,result FROM idempotency_keys WHERE actor=? AND key=?').get(by.id,body.idempotencyKey) as {fingerprint:string;result:string}|undefined;
     if(prior){if(prior.fingerprint!==fingerprint)throw new ApiError(409,'IDEMPOTENCY_CONFLICT','Khóa thao tác đã dùng cho nội dung khác.');return JSON.parse(prior.result) as unknown;}
-    const songs=await Promise.all(body.videoIds.map(async videoId=>options.getYoutubeApiKey?.()||options.youtubeApiKey||options.youtubeProvider?youtube.video(videoId):{videoId,title:videoId,channel:'',thumbnail:`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,durationSeconds:0}));
+    const songs=await Promise.all(body.videoIds.map(videoId=>selectedSong(videoId)));
     manager(request); // Permissions may have changed while provider requests were pending.
     const result=mutate(by,body,'queue:batch',{videoIds:body.videoIds},()=>{
       const current=queue();if(current.length+songs.length>500)throw new ApiError(409,'QUEUE_FULL','Danh sách đã đạt giới hạn 500 bài.');
@@ -266,7 +282,7 @@ export function createServer(options:ServerOptions) {
     player={...player,state:body.state,positionSeconds:body.positionSeconds??player.positionSeconds,durationSeconds:body.durationSeconds??player.durationSeconds,...(body.error?{error:body.error}:{})};savePlayer();broadcast('player:state');return player;
   });
   app.get('/api/v1/history',async(request)=>{actor(request);return {items:(store.db.prepare('SELECT data,played_at FROM playback_history ORDER BY played_at DESC LIMIT 100').all() as {data:string;played_at:string}[]).map(row=>({...JSON.parse(row.data),playedAt:row.played_at}))};});
-  registerLibrary(app,store,actor,youtube,()=>Boolean(options.getYoutubeApiKey?.()||options.youtubeApiKey||options.youtubeProvider));
+  registerLibrary(app,store,actor,selectedSong);
   app.get('/api/v1/sessions',async(request)=>{
     actor(request);const items=store.db.prepare('SELECT * FROM karaoke_sessions ORDER BY started_at DESC LIMIT 100').all();return {items,currentSessionId:sessionId};
   });
