@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "baselineCommit": "4fe5c97",
+  "hostVersion": "0.3.2",
+  "androidVersion": "0.3.1",
+  "rootTests": {
+    "passed": 39,
+    "total": 39,
+    "success": true
+  },
+  "android": {
+    "at": "2026-11-30T04:21:58.137Z",
+    "checks": [
+      {
+        "command": "analyze --no-pub",
+        "exitCode": 0
+      },
+      {
+        "command": "test --no-pub --timeout 60s",
+        "exitCode": 0
+      }
+    ],
+    "flutterTests": 29,
+    "physicalDevice": "NOT_VERIFIED"
+  },
+  "dependencyVulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "dependencyTotal": 513,
+  "releaseArtifactsMatch": true,
+  "bundlesMatch": true,
+  "openFindings": 5,
+  "scope": "Code, isolated API probes, packaged Windows UI and Flutter widgets. No physical Android/HDMI/LAN acceptance."
+}

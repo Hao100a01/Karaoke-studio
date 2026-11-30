@@ -1,5 +1,7 @@
 # ATFUTA Karaoke Studio
 
+**Audit 30/11/2026:** MVP lõi đã chạy, còn **5 vấn đề mở** và các chức năng/kiểm thử vật lý chưa hoàn tất. Xem [checklist 48 hạng mục và đánh giá code/UI](docs/testing/PROJECT-AUDIT-2026-11-30.md), [công việc ưu tiên](TASKS.md) và [nghiệm thu 1.0](docs/testing/ACCEPTANCE.md).
+
 **Your Music. Your Party. Your Karaoke.**
 
 Hệ thống karaoke Windows Host **0.3.2** và Android Remote **0.3.1** qua LAN, giao diện tiếng Việt. Tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Điện thoại vào bằng QR/mã có quyền điều khiển và chèn ngay. Chưa phải production 1.0.0. Xem [bản Host mới](docs/releases/0.3.2-host.md).

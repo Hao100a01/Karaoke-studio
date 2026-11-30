@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-30T04:20:08.387Z",
+  "scope": "Isolated in-memory backend API probes with fixture metadata; no real playback or Android device",
+  "findings": [
+    {
+      "id": "AUD-01",
+      "scenario": "Fair mode: prioritize A then add another A song",
+      "expectedNextId": "f65e2106-a8ab-49fb-81bb-2f02f3421d9d",
+      "actualNextId": "eafc28de-7764-4a51-ab91-7fe774943413",
+      "priorityLost": true,
+      "before": [
+        {
+          "id": "f65e2106-a8ab-49fb-81bb-2f02f3421d9d",
+          "singer": "Singer A"
+        },
+        {
+          "id": "eafc28de-7764-4a51-ab91-7fe774943413",
+          "singer": "Singer B"
+        }
+      ],
+      "after": [
+        {
+          "id": "eafc28de-7764-4a51-ab91-7fe774943413",
+          "singer": "Singer B"
+        },
+        {
+          "id": "f65e2106-a8ab-49fb-81bb-2f02f3421d9d",
+          "singer": "Singer A"
+        },
+        {
+          "id": "1fa0baa7-b356-4d52-952f-db7565f69e13",
+          "singer": "Singer A"
+        }
+      ]
+    },
+    {
+      "id": "AUD-02",
+      "scenario": "Play A,B,C then press Previous twice",
+      "expected": [
+        "dQw4w9WgXcQ",
+        "M7lc1UVf-VE"
+      ],
+      "actual": [
+        "dQw4w9WgXcQ",
+        "dQw4w9WgXcQ"
+      ],
+      "repeatsSameTrack": true
+    }
+  ]
+}

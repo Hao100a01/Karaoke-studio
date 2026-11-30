@@ -1,0 +1,301 @@
+{
+  "at": "2026-11-30T04:23:07.713Z",
+  "scope": "Packaged Windows UI in isolated data directory; synthetic song only for layout",
+  "screens": [
+    {
+      "tab": "songs",
+      "width": 1480,
+      "height": 900,
+      "viewport": {
+        "width": 1480,
+        "height": 900
+      },
+      "documentOverflow": false,
+      "bodyWidth": 1465,
+      "mainWidth": 915,
+      "mainScrollWidth": 915,
+      "footer": {
+        "x": 0,
+        "y": 800,
+        "width": 1465,
+        "height": 100,
+        "top": 800,
+        "right": 1465,
+        "bottom": 900,
+        "left": 0
+      },
+      "unlabelledInputs": [],
+      "focusedSearch": {
+        "input": {
+          "x": 275,
+          "y": 503.5,
+          "width": 608.46875,
+          "height": 50,
+          "top": 503.5,
+          "right": 883.46875,
+          "bottom": 553.5,
+          "left": 275
+        },
+        "footer": {
+          "x": 0,
+          "y": 800,
+          "width": 1465,
+          "height": 100,
+          "top": 800,
+          "right": 1465,
+          "bottom": 900,
+          "left": 0
+        },
+        "centerCovered": false,
+        "volumeVisible": true
+      }
+    },
+    {
+      "tab": "library",
+      "width": 1480,
+      "height": 900,
+      "viewport": {
+        "width": 1480,
+        "height": 900
+      },
+      "documentOverflow": false,
+      "bodyWidth": 1465,
+      "mainWidth": 915,
+      "mainScrollWidth": 915,
+      "footer": {
+        "x": 0,
+        "y": 800,
+        "width": 1465,
+        "height": 100,
+        "top": 800,
+        "right": 1465,
+        "bottom": 900,
+        "left": 0
+      },
+      "unlabelledInputs": []
+    },
+    {
+      "tab": "settings",
+      "width": 1480,
+      "height": 900,
+      "viewport": {
+        "width": 1480,
+        "height": 900
+      },
+      "documentOverflow": false,
+      "bodyWidth": 1465,
+      "mainWidth": 915,
+      "mainScrollWidth": 915,
+      "footer": {
+        "x": 0,
+        "y": 800,
+        "width": 1465,
+        "height": 100,
+        "top": 800,
+        "right": 1465,
+        "bottom": 900,
+        "left": 0
+      },
+      "unlabelledInputs": []
+    },
+    {
+      "tab": "songs",
+      "width": 1024,
+      "height": 768,
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documentOverflow": false,
+      "bodyWidth": 1009,
+      "mainWidth": 549,
+      "mainScrollWidth": 549,
+      "footer": {
+        "x": 0,
+        "y": 668,
+        "width": 1009,
+        "height": 100,
+        "top": 668,
+        "right": 1009,
+        "bottom": 768,
+        "left": 0
+      },
+      "unlabelledInputs": [],
+      "focusedSearch": {
+        "input": {
+          "x": 218,
+          "y": 497.5,
+          "width": 266.46875,
+          "height": 50,
+          "top": 497.5,
+          "right": 484.46875,
+          "bottom": 547.5,
+          "left": 218
+        },
+        "footer": {
+          "x": 0,
+          "y": 668,
+          "width": 1009,
+          "height": 100,
+          "top": 668,
+          "right": 1009,
+          "bottom": 768,
+          "left": 0
+        },
+        "centerCovered": false,
+        "volumeVisible": true
+      }
+    },
+    {
+      "tab": "library",
+      "width": 1024,
+      "height": 768,
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documentOverflow": false,
+      "bodyWidth": 1009,
+      "mainWidth": 549,
+      "mainScrollWidth": 549,
+      "footer": {
+        "x": 0,
+        "y": 668,
+        "width": 1009,
+        "height": 100,
+        "top": 668,
+        "right": 1009,
+        "bottom": 768,
+        "left": 0
+      },
+      "unlabelledInputs": []
+    },
+    {
+      "tab": "settings",
+      "width": 1024,
+      "height": 768,
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documentOverflow": false,
+      "bodyWidth": 1009,
+      "mainWidth": 549,
+      "mainScrollWidth": 549,
+      "footer": {
+        "x": 0,
+        "y": 668,
+        "width": 1009,
+        "height": 100,
+        "top": 668,
+        "right": 1009,
+        "bottom": 768,
+        "left": 0
+      },
+      "unlabelledInputs": []
+    },
+    {
+      "tab": "songs",
+      "width": 800,
+      "height": 600,
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "documentOverflow": false,
+      "bodyWidth": 785,
+      "mainWidth": 635,
+      "mainScrollWidth": 635,
+      "footer": {
+        "x": 0,
+        "y": 500,
+        "width": 785,
+        "height": 100,
+        "top": 500,
+        "right": 785,
+        "bottom": 600,
+        "left": 0
+      },
+      "unlabelledInputs": [],
+      "focusedSearch": {
+        "input": {
+          "x": 193,
+          "y": 497.5,
+          "width": 352.46875,
+          "height": 50,
+          "top": 497.5,
+          "right": 545.46875,
+          "bottom": 547.5,
+          "left": 193
+        },
+        "footer": {
+          "x": 0,
+          "y": 500,
+          "width": 785,
+          "height": 100,
+          "top": 500,
+          "right": 785,
+          "bottom": 600,
+          "left": 0
+        },
+        "centerCovered": true,
+        "volumeVisible": false
+      }
+    },
+    {
+      "tab": "library",
+      "width": 800,
+      "height": 600,
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "documentOverflow": false,
+      "bodyWidth": 785,
+      "mainWidth": 635,
+      "mainScrollWidth": 635,
+      "footer": {
+        "x": 0,
+        "y": 500,
+        "width": 785,
+        "height": 100,
+        "top": 500,
+        "right": 785,
+        "bottom": 600,
+        "left": 0
+      },
+      "unlabelledInputs": []
+    },
+    {
+      "tab": "settings",
+      "width": 800,
+      "height": 600,
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "documentOverflow": false,
+      "bodyWidth": 785,
+      "mainWidth": 635,
+      "mainScrollWidth": 635,
+      "footer": {
+        "x": 0,
+        "y": 500,
+        "width": 785,
+        "height": 100,
+        "top": 500,
+        "right": 785,
+        "bottom": 600,
+        "left": 0
+      },
+      "unlabelledInputs": []
+    }
+  ],
+  "errors": [],
+  "dialog": "- dialog:\n  - heading \"Xóa toàn bộ danh sách chờ?\" [level=2]\n  - paragraph: Các bài đang chờ sẽ bị xóa khỏi phiên karaoke.\n  - button \"Giữ danh sách\"\n  - button \"Xóa danh sách\"",
+  "dialogEscapeCloses": true,
+  "focusAfterTab": {
+    "tag": "BUTTON",
+    "name": "Xóa Bài kiểm tra bố cục có tên rất dài — Không phải kết quả tìm kiếm YouTube"
+  }
+}

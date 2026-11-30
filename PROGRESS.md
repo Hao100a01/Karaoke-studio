@@ -1,5 +1,13 @@
 # Tiến độ và bằng chứng
 
+## Kết luận audit hiện tại — 30/11/2026
+
+**MVP lõi chạy thật, đang hoàn thiện Phase 2–3; chưa đạt production 1.0.0.** Host 0.3.2 / Android 0.3.1. [Rà soát code/UI và checklist 48 hạng mục](docs/testing/PROJECT-AUDIT-2026-11-30.md) là kết luận hiện hành; các milestone phía dưới là lịch sử theo phiên bản.
+
+Kiểm tra mới: root 39/39, Flutter 29/29/analyzer 0 issue, strict typecheck/protocol/build PASS; npm audit 0 vulnerabilities/513 dependencies; 3 artifact hashes và 5 bundle files khớp. UI Windows đã rà 3 tab × 3 kích thước; Android widget dọc/ngang/chữ lớn/bàn phím được chạy lại.
+
+**5 finding OPEN:** Fair Queue làm mất ưu tiên sau add; Previous lặp cùng bài; footer che focus search ở 800×600; volume biến mất khi hẹp; dialog clear thiếu accessible name. Hai lỗi nghiệp vụ đã có API probes tái hiện dù unit suite đang pass. [TASKS hiện hành](TASKS.md) ghi acceptance cho từng lỗi. Android 11/WebView/camera/audio/LAN/HDMI và clean install chưa nghiệm thu vật lý.
+
 **30/11 — Host 0.3.2:** mặc định thiết bị mới vào bằng QR/mã là admin để điều khiển/chèn ngay; không cần host grant. Root 39 tests PASS; QR và mã đều giữ đúng Host-only/revocation, chèn không ngắt bài. Giữ APK 0.3.1, cập nhật Windows và tham gia lại. [Release/bằng chứng](docs/releases/0.3.2-host.md).
 
 Host 0.3.2 đã build Portable/Setup và manifest main/renderer khớp. Executable đóng gói đạt 8 checks playback/QR/revocation và 3 checks tìm/chọn/mã 6 số tự control/priority. [Báo cáo lưu cùng source](docs/testing/evidence/0.3.2/).

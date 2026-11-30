@@ -1,5 +1,12 @@
 # Changelog
 
+## Audit hiện trạng — 30/11/2026 (giữ version phát hành)
+
+- Đối chiếu master prompt và thay đổi của chủ dự án; checklist 48 hạng mục, cập nhật PRD/roadmap/TASKS/acceptance theo luồng không API key, tự thêm/đóng, thanh điều khiển cố định và tự quyền sau pairing.
+- Chạy lại root 39/Flutter 29/analyzer/typecheck/protocol/build; npm audit mới 0/513. Kiểm tra 3 artifact hashes và 5 packaged bundle files khớp.
+- Rà UI đóng gói ở 1480/1024/800px, xác nhận 5 finding OPEN (2 nghiệp vụ, 3 UI/accessibility). Thêm source probe review tái hiện fair-priority và Previous, không sửa source ứng dụng trong đợt audit.
+- Lưu báo cáo, JSON và ảnh trong `docs/testing/evidence/audit-2026-11-30`; trạng thái tổng thể còn Phase 2–3, chưa production 1.0.0.
+
 ## Windows Host 0.3.2 development — 30/11/2026
 
 - Pairing QR/mã phòng tạo thiết bị có role admin mặc định và trả đúng role; Android 0.3.1 điều khiển/chèn ngay sau đồng bộ.

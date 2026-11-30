@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-30T04:25:14.238Z",
+  "reports": [
+    {
+      "name": "ATFUTA-Karaoke-Studio-Portable-v0.3.2-x64.exe",
+      "bytes": 113678080,
+      "hashMatches": true,
+      "sizeMatches": true
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Setup-v0.3.2-x64.exe",
+      "bytes": 126176238,
+      "hashMatches": true,
+      "sizeMatches": true
+    },
+    {
+      "name": "ATFUTA-Karaoke-Remote-v0.3.1-development.apk",
+      "bytes": 223458037,
+      "hashMatches": true,
+      "sizeMatches": true
+    }
+  ],
+  "bundles": [
+    {
+      "file": "dist/main.cjs",
+      "matches": true
+    },
+    {
+      "file": "dist/preload.cjs",
+      "matches": true
+    },
+    {
+      "file": "dist/renderer/index.html",
+      "matches": true
+    },
+    {
+      "file": "dist/renderer/assets/index-C2QFP_Y_.js",
+      "matches": true
+    },
+    {
+      "file": "dist/renderer/assets/index-D2TGYCXx.css",
+      "matches": true
+    }
+  ]
+}
