@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-30T01:55:23.418Z",
+  "checks": [
+    "Official YouTube results load inside isolated muted app view, with no host preload/Node access",
+    "One real result click automatically enqueues exactly once with title, closes picker and leaves karaoke playback unchanged",
+    "Six-digit room code immediately authorizes queue insertion and playback controls without any host role grant"
+  ],
+  "errors": [],
+  "browserState": {
+    "videoId": null,
+    "title": "",
+    "url": "https://www.youtube.com/results?search_query=s%C3%B3ng+gi%C3%B3+karaoke",
+    "error": "",
+    "muted": true,
+    "phase": "ready",
+    "loading": false,
+    "adding": false
+  },
+  "controlledPages": [
+    "http://127.0.0.1:64439/?view=control",
+    "http://127.0.0.1:64439/?view=search",
+    "https://www.youtube.com/results?search_query=s%C3%B3ng+gi%C3%B3+karaoke"
+  ],
+  "pages": [
+    {
+      "id": 3,
+      "type": "window",
+      "url": "https://www.youtube.com/results?search_query=s%C3%B3ng+gi%C3%B3+karaoke"
+    },
+    {
+      "id": 2,
+      "type": "window",
+      "url": "http://127.0.0.1:64439/?view=search"
+    },
+    {
+      "id": 1,
+      "type": "window",
+      "url": "http://127.0.0.1:64439/?view=control"
+    }
+  ],
+  "isolation": {
+    "url": "https://www.youtube.com/results?search_query=s%C3%B3ng+gi%C3%B3+karaoke",
+    "muted": true,
+    "sandbox": true,
+    "node": false,
+    "preload": ""
+  },
+  "watchDocumentRequests": [],
+  "selectedTitle": "SÓNG GIÓ KARAOKE - JACK x K-ICM  [Official Video]",
+  "pairingAccess": {
+    "pairedStatus": 200,
+    "role": "admin",
+    "priorityStatus": 200,
+    "controlStatus": 200
+  },
+  "preferredNetwork": "http://10.0.4.253:64439"
+}

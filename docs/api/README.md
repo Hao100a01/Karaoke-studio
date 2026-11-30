@@ -1,10 +1,10 @@
-# API foundation 0.2.0
+# API Host 0.3.2
 
 Nguồn routes thực tế: `packages/backend/src/index.ts` và `library.ts`. Schema nguồn chuẩn tại `packages/protocol/src/index.ts`; `npm run protocol:generate` sinh [JSON Schema](../../packages/protocol/generated/schema.json), [OpenAPI một phần](../../packages/protocol/generated/openapi.json) và Dart DTO. `npm run protocol:check` phát hiện drift. OpenAPI hiện chỉ mô tả state/player-state, chưa toàn bộ API.
 
 ## Authentication
 
-REST trừ health/info/pair yêu cầu `Authorization: Bearer <token>`. Host token do Electron giữ; Guest session nhận từ pairing, thời hạn mặc định12giờ. Pairing token mặc định2phút, dùng một lần. Socket.IO handshake dùng `auth: {token}`; token hết hạn hoặc bị block sẽ ngắt socket. Host có thể cấp Guest→Admin; role lưu trong DB và đọc lại mỗi REST, không phải quyền cố định trong token. Client không được tự cấp Admin.
+REST trừ health/info/pair yêu cầu `Authorization: Bearer <token>`. Host token do Electron giữ; session nhận từ pairing, thời hạn mặc định12giờ. Từ 0.3.2, QR/mã phòng tạo thiết bị role **admin** mặc định, điều khiển/chèn ngay. Pairing vẫn mặc định2phút, dùng một lần. Socket.IO handshake dùng `auth: {token}`; token hết hạn hoặc bị block sẽ ngắt socket. Host có thể thu hồi về Guest hoặc cấp lại Admin; role lưu trong DB và đọc lại mỗi REST, không cố định trong token. Client không tự đổi role. Phiên cũ không tự nâng quyền.
 
 | Method / path | Quyền | Input / output chính |
 |---|---|---|

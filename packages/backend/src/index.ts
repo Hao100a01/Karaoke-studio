@@ -124,8 +124,8 @@ export function createServer(options:ServerOptions) {
     else if(++current.count>(key.endsWith(':auth')?30:600)) throw new ApiError(429,'RATE_LIMIT','Quá nhiều yêu cầu. Hãy thử lại sau.');
     if(rate.size>10000) for(const [entry,value] of rate) if(value.reset<Date.now()) rate.delete(entry);
   });
-  app.get('/api/v1/health',async()=>({status:'ok',service:'atfuta-karaoke-host',version:options.version??'0.2.0',schemaVersion:1,instanceId,serverTime:now(),pairingRequired:true,pairingTokenTtlSeconds:Math.max(0,Math.round((options.pairingTtlMs??120000)/1000))}));
-  app.get('/api/v1/server/info',async()=>({name:options.roomName??'ATFUTA Karaoke Studio',version:options.version??'0.2.0',pairingRequired:true}));
+  app.get('/api/v1/health',async()=>({status:'ok',service:'atfuta-karaoke-host',version:options.version??'0.3.2',schemaVersion:1,instanceId,serverTime:now(),pairingRequired:true,pairingTokenTtlSeconds:Math.max(0,Math.round((options.pairingTtlMs??120000)/1000))}));
+  app.get('/api/v1/server/info',async()=>({name:options.roomName??'ATFUTA Karaoke Studio',version:options.version??'0.3.2',pairingRequired:true}));
   app.post('/api/v1/auth/pairing',async(request)=>{
     host(request); const token=secret(); const expiresAt=Date.now()+(options.pairingTtlMs??120000);
     for(const [key,record] of pairing) if(record.expiresAt<Date.now()) pairing.delete(key);
@@ -146,11 +146,11 @@ export function createServer(options:ServerOptions) {
     if((store.db.prepare('SELECT COUNT(*) AS count FROM auth_sessions WHERE expires_at>?').get(Date.now()) as {count:number}).count>=50) throw new ApiError(409,'ROOM_FULL','Phòng đã đủ thiết bị.');
     const id=randomUUID();const token=secret();const createdAt=now();const expiresAt=Date.now()+(options.sessionTtlMs??12*3600000);
     store.transaction(()=>{
-      store.db.prepare('INSERT INTO devices(id,name,device_name,created_at) VALUES(?,?,?,?)').run(id,body.name,body.deviceName??'Android',createdAt);
+      store.db.prepare("INSERT INTO devices(id,name,device_name,created_at,role) VALUES(?,?,?,?,'admin')").run(id,body.name,body.deviceName??'Android',createdAt);
       store.db.prepare('INSERT INTO auth_sessions VALUES(?,?,?)').run(hash(token),id,expiresAt);
     });
     for(const alias of record.aliases){pairing.delete(alias);consumedPairing.set(alias,Math.max(record.expiresAt,Date.now()+120000));}while(consumedPairing.size>200)consumedPairing.delete(consumedPairing.keys().next().value!);broadcast('device:updated');
-    return {token,expiresAt,device:{id,name:body.name,deviceName:body.deviceName??'Android',role:'guest',connectedAt:createdAt}};
+    return {token,expiresAt,device:{id,name:body.name,deviceName:body.deviceName??'Android',role:'admin',connectedAt:createdAt}};
   });
   app.get('/api/v1/state',async(request)=>{actor(request);return state();});
   app.get('/api/v1/queue',async(request)=>{actor(request);return {revision:revision(),items:queue()};});

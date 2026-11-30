@@ -73,11 +73,19 @@ try{
   await control.getByRole('button',{name:'Tạo mã tham gia mới',exact:true}).click();
   await control.waitForFunction(()=>/^\d{6}$/.test(document.getElementById('pair-code')?.value??''));
   const code=await control.getByLabel('Mã phòng nhập tay').inputValue();assert.match(code,/^\d{6}$/);
-  const pairedStatus=await control.evaluate(async(joinCode)=>{
+  const pairingAccess=await control.evaluate(async(joinCode)=>{
     const config=await window.atfuta.bootstrap();
     const res=await fetch(`${config.baseUrl}/api/v1/auth/pair`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pairingToken:joinCode,name:'Mã phòng thử',deviceName:'HTTP test'})});
-    return res.status;
-  },code);assert.equal(pairedStatus,200);report.checks.push('Six-digit room code shown by Host pairs successfully through real API');
+    if(!res.ok)return {pairedStatus:res.status};
+    const paired=await res.json();const headers={Authorization:`Bearer ${paired.token}`,'Content-Type':'application/json'};
+    const state=await(await fetch(`${config.baseUrl}/api/v1/state`,{headers})).json();
+    const priority=await fetch(`${config.baseUrl}/api/v1/queue/${state.queue[0].id}/priority`,{method:'POST',headers,body:JSON.stringify({revision:state.revision,idempotencyKey:crypto.randomUUID()})});
+    const control=await fetch(`${config.baseUrl}/api/v1/player/volume`,{method:'POST',headers,body:JSON.stringify({volume:60})});
+    return {pairedStatus:res.status,role:paired.device.role,priorityStatus:priority.status,controlStatus:control.status};
+  },code);
+  assert.deepEqual(pairingAccess,{pairedStatus:200,role:'admin',priorityStatus:200,controlStatus:200});
+  report.pairingAccess=pairingAccess;
+  report.checks.push('Six-digit room code immediately authorizes queue insertion and playback controls without any host role grant');
   const network=await control.getByLabel('Card mạng và địa chỉ máy tính').inputValue();report.preferredNetwork=network;
   await control.screenshot({path:join(dir,'connection.png'),fullPage:true});
 }catch(error){report.failure=error.stack;process.exitCode=1;}

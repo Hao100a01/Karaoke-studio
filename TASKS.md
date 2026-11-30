@@ -1,5 +1,7 @@
 # Công việc
 
+**Host 0.3.2 — 30/11:** QR/mã phòng tự cấp quyền điều khiển và chèn cho thiết bị mới, giữ thu hồi/chặn và quyền Host. Root 39 tests PASS. [Release](docs/releases/0.3.2-host.md).
+
 **Android 0.3.1 — 30/11:** WebView fallback, thanh điều khiển cố định không có tab riêng, nút Chèn bài theo queue ID và quyền Host 0.3 đã triển khai. Kết quả kiểm thử/build và giới hạn thiết bị thật: [release Android](docs/releases/0.3.1-android.md).
 
 Ngày: 28/11/2026. Bản sửa phát triển hiện tại: 0.3.0. DONE chỉ áp dụng phạm vi được ghi, không nghiệm thu production 1.0.0.

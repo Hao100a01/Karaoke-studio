@@ -1,5 +1,11 @@
 # Changelog
 
+## Windows Host 0.3.2 development — 30/11/2026
+
+- Pairing QR/mã phòng tạo thiết bị có role admin mặc định và trả đúng role; Android 0.3.1 điều khiển/chèn ngay sau đồng bộ.
+- Giữ quyền Host riêng, chặn/thu hồi tức thì, hạn dùng và single-use pairing. Không tự nâng quyền phiên cũ/đã thu hồi.
+- Root 39 tests PASS, thêm cả QR và mã phòng kiểm tra control/priority không cần cấp quyền trên PC.
+
 ## Android 0.3.1 development — 30/11/2026
 
 - Native mute tùy chọn để WebView cũ không chặn tìm bài; vẫn yêu cầu user gesture cho media và chặn/chuyển khỏi navigation video khi chọn.

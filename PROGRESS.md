@@ -1,5 +1,9 @@
 # Tiến độ và bằng chứng
 
+**30/11 — Host 0.3.2:** mặc định thiết bị mới vào bằng QR/mã là admin để điều khiển/chèn ngay; không cần host grant. Root 39 tests PASS; QR và mã đều giữ đúng Host-only/revocation, chèn không ngắt bài. Giữ APK 0.3.1, cập nhật Windows và tham gia lại. [Release/bằng chứng](docs/releases/0.3.2-host.md).
+
+Host 0.3.2 đã build Portable/Setup và manifest main/renderer khớp. Executable đóng gói đạt 8 checks playback/QR/revocation và 3 checks tìm/chọn/mã 6 số tự control/priority. [Báo cáo lưu cùng source](docs/testing/evidence/0.3.2/).
+
 **30/11/2026 — Android 0.3.1:** sửa WebView không hỗ trợ mute, thanh điều khiển cố định và nút Chèn bài. Host giữ 0.3.0. [Bản vá và bằng chứng](docs/releases/0.3.1-android.md). Các báo cáo ngày 28/11 bên dưới là lịch sử.
 
 Đã đạt analyzer 0 issue, 29 Flutter tests và native build/signature/DEX. Root 37 tests PASS. Ảnh widget dọc/ngang/chữ lớn và bàn phím đã kiểm tra; snackbar không che nút. APK 0.3.1 đã lưu trong releases cùng manifest SHA256. Android 11 thật/tìm-chọn/âm thanh/camera vẫn NOT_VERIFIED; không coi test optional-mute helper là chạy WebView vật lý.

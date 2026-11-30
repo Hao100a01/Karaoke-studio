@@ -100,7 +100,6 @@ try {
     const paired=await(await fetch(`${config.baseUrl}/api/v1/auth/pair`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pairingToken:code.pairingToken,name:'Khách thử',deviceName:'Thiết bị kiểm thử'})})).json();
     return paired.token;
   });
-  await control.getByRole('button',{name:'Cấp quyền quản lý',exact:true}).click();
   await control.getByRole('button',{name:'Thu hồi quản lý',exact:true}).waitFor();
   const guestCommand=async()=>control.evaluate(async(token)=>{
     const config=await window.atfuta.bootstrap();
@@ -110,7 +109,7 @@ try {
   await control.getByRole('button',{name:'Thu hồi quản lý',exact:true}).click();
   await control.getByRole('button',{name:'Cấp quyền quản lý',exact:true}).waitFor();
   assert.equal(await guestCommand(),403);
-  results.checks.push('Host grants device management role and revokes player rights immediately');
+  results.checks.push('QR pairing controls playback immediately without a host grant; host revocation disables controls immediately');
   await control.screenshot({path:join(dataDir,'settings.png'),fullPage:true});
   results.checks.push('Settings and screen selection visible');
 } catch(error) {results.failure=error.stack;process.exitCode=1;}

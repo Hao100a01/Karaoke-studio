@@ -1,0 +1,21 @@
+{
+  "version": "0.3.2",
+  "createdAt": "2026-11-30T01:55:54.299Z",
+  "channel": "development",
+  "productionReady": false,
+  "mainBundleSha256": "2806e23812807f3c98423ac45c7a3564560da11241bc17ba802da37801624dd4",
+  "packagedMainMatchesBuild": true,
+  "packagedRendererMatchesBuild": true,
+  "artifacts": [
+    {
+      "name": "ATFUTA-Karaoke-Studio-Portable-v0.3.2-x64.exe",
+      "bytes": 113678080,
+      "sha256": "fce96b7654c6d2e512de50d459a69180ace2793a5e35958e0ef5ec059f87c6f5"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Setup-v0.3.2-x64.exe",
+      "bytes": 126176238,
+      "sha256": "abc1cc4e916c694bbf52c508f8547982f67356344aa7f7b740d58d47edfa1ff2"
+    }
+  ]
+}

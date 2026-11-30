@@ -12,17 +12,43 @@ const folders:string[]=[];
 function setup(path=':memory:') {
   const server=createServer({databasePath:path,hostToken,selectedMetadataProvider:{video:async()=>{throw new Error('No external metadata requests in integration fixtures.');}}});servers.push(server);return server;
 }
-async function pair(server:ReturnType<typeof createServer>,name='Guest') {
+async function pair(server:ReturnType<typeof createServer>,name='Guest',role:'guest'|'admin'='guest') {
   const pairing=await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization});
   const token=pairing.json().pairingToken as string;
   const result=await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:token,name}});
-  expect(result.statusCode).toBe(200);return {...result.json(),pairingToken:token} as {token:string;device:{id:string};pairingToken:string};
+  expect(result.statusCode).toBe(200);
+  // Guest-restriction fixtures explicitly revoke the default room controls.
+  if(role==='guest')expect((await server.app.inject({method:'PATCH',url:`/api/v1/devices/${result.json().device.id}/role`,headers:authorization,payload:{role:'guest'}})).statusCode).toBe(200);
+  return {...result.json(),pairingToken:token} as {token:string;device:{id:string};pairingToken:string};
 }
 async function add(server:ReturnType<typeof createServer>,revision=0,idempotencyKey='test-key-0001',token=hostToken) {
   return server.app.inject({method:'POST',url:'/api/v1/queue',headers:{authorization:`Bearer ${token}`},payload:{videoId:'M7lc1UVf-VE',title:'Test-only metadata',revision,idempotencyKey}});
 }
 afterEach(async()=>{for(const server of servers.splice(0))await server.close();for(const folder of folders.splice(0))rmSync(folder,{recursive:true,force:true});});
 describe('server foundation',()=>{
+  it.each(['QR','code'])('new %s pairing immediately controls playback and inserts next while preserving host-only actions and revocation',async(kind)=>{
+    const server=setup();
+    const issued=(await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization})).json();
+    const paired=await server.app.inject({method:'POST',url:'/api/v1/auth/pair',payload:{pairingToken:kind==='QR'?issued.pairingToken:issued.joinCode,name:'Phone'}});
+    expect(paired.statusCode).toBe(200);expect(paired.json().device.role).toBe('admin');
+    const {token,device}=paired.json();const headers={authorization:`Bearer ${token}`};
+    expect((await server.app.inject({url:'/api/v1/state',headers})).json().devices.find((item:{id:string})=>item.id===device.id).role).toBe('admin');
+    const first=(await add(server,0,'auto-admin-first',token)).json().item;
+    expect((await server.app.inject({method:'POST',url:'/api/v1/player/play',headers,payload:{}})).statusCode).toBe(200);
+    const playing=server.getState().player;
+    await add(server,1,'auto-admin-second',token);
+    const next=(await add(server,2,'auto-admin-third',token)).json().item;
+    const priority={revision:3,idempotencyKey:'auto-admin-priority'};
+    expect((await server.app.inject({method:'POST',url:`/api/v1/queue/${next.id}/priority`,headers,payload:priority})).statusCode).toBe(200);
+    expect(server.getState().queue[0]?.id).toBe(next.id);
+    expect(server.getState().player.current?.id).toBe(first.id);expect(server.getState().player.commandId).toBe(playing.commandId);
+    expect((await server.app.inject({method:'POST',url:'/api/v1/player/pause',headers,payload:{}})).statusCode).toBe(200);
+    for(const url of ['/api/v1/auth/pairing','/api/v1/backup'])expect((await server.app.inject({method:url.endsWith('pairing')?'POST':'GET',url,headers})).statusCode).toBe(403);
+    expect((await server.app.inject({method:'PATCH',url:`/api/v1/devices/${device.id}/role`,headers,payload:{role:'admin'}})).statusCode).toBe(403);
+    await server.app.inject({method:'PATCH',url:`/api/v1/devices/${device.id}/role`,headers:authorization,payload:{role:'guest'}});
+    expect((await server.app.inject({method:'POST',url:'/api/v1/player/play',headers,payload:{}})).statusCode).toBe(403);
+    expect((await server.app.inject({method:'POST',url:`/api/v1/queue/${next.id}/priority`,headers,payload:{revision:4,idempotencyKey:'revoked-priority'}})).statusCode).toBe(403);
+  });
   it('requires auth and rejects unapproved browser origins',async()=>{
     const server=setup();
     expect((await server.app.inject('/api/v1/state')).statusCode).toBe(401);
@@ -54,11 +80,14 @@ describe('server foundation',()=>{
     await change('admin');await server.app.inject({method:'POST',url:`/api/v1/devices/${guest.device.id}/block`,headers:authorization});
     expect((await server.app.inject({method:'POST',url:'/api/v1/player/volume',headers,payload:{volume:10}})).statusCode).toBe(401);
   });
-  it('persists granted roles across server restarts',async()=>{
-    const folder=mkdtempSync(join(tmpdir(),'atfuta-roles-'));folders.push(folder);const path=join(folder,'studio.db');const first=setup(path);const guest=await pair(first);
-    await first.app.inject({method:'PATCH',url:`/api/v1/devices/${guest.device.id}/role`,headers:authorization,payload:{role:'admin'}});await first.close();
+  it('persists automatic controls across restarts without regranting revoked permissions',async()=>{
+    const folder=mkdtempSync(join(tmpdir(),'atfuta-roles-'));folders.push(folder);const path=join(folder,'studio.db');const first=setup(path);const guest=await pair(first,'Phone','admin');
+    await first.close();
     const second=setup(path);expect(second.getState().devices.find(device=>device.id===guest.device.id)?.role).toBe('admin');
     expect((await second.app.inject({method:'POST',url:'/api/v1/player/volume',headers:{authorization:`Bearer ${guest.token}`},payload:{volume:35}})).statusCode).toBe(200);
+    await second.app.inject({method:'PATCH',url:`/api/v1/devices/${guest.device.id}/role`,headers:authorization,payload:{role:'guest'}});await second.close();
+    const third=setup(path);expect(third.getState().devices.find(device=>device.id===guest.device.id)?.role).toBe('guest');
+    expect((await third.app.inject({method:'POST',url:'/api/v1/player/volume',headers:{authorization:`Bearer ${guest.token}`},payload:{volume:35}})).statusCode).toBe(403);
   });
   it('expired pairing tokens cannot join',async()=>{
     const server=createServer({databasePath:':memory:',hostToken,pairingTtlMs:-1});servers.push(server);

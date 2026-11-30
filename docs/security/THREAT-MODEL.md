@@ -2,9 +2,11 @@
 
 Đây là thiết kế và checklist review, **không phải chứng nhận đã audit**.
 
+Từ Host 0.3.2, theo yêu cầu chủ phòng, thiết bị tham gia hợp lệ bằng QR/mã được role admin mặc định để điều khiển và chèn bài ngay. Role này không phải Host; các quyền quản lý thiết bị/pairing/backup/restore/player-report vẫn riêng Host. Host có thể thu hồi về guest hoặc chặn; token hiện tại được kiểm quyền theo DB ở mỗi request. Không tự nâng quyền lại các phiên cũ hoặc quyền đã thu hồi.
+
 | Rủi ro | Kiểm soát yêu cầu | Cách xác minh |
 |---|---|---|
-| Guest tự cấp Admin | Role chỉ Host cấp, server RBAC | Gửi role/admin command bằng token Guest phải thất bại |
+| Guest tự cấp Admin | Pairing mới cấp admin mặc định; chỉ Host đổi role sau đó, server RBAC | Guest sau thu hồi không điều khiển/chèn hoặc tự đổi role được |
 | Đánh cắp/replay pairing | Token ngắn hạn, one-time theo cấu hình, rate limit | Hết hạn/tái sử dụng bị từ chối |
 | Token lộ trong DB/log | Hash session token, redact auth/query/key | Inspect DB/log và diagnostics |
 | Nghe lén HTTP LAN | Chỉ Wi-Fi tin cậy; phương án HTTPS/certificate pinning | Packet capture và paired identity test |
