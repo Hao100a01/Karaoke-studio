@@ -7,6 +7,8 @@ import 'models.dart';
 import 'remote.dart';
 import 'scanner_screen.dart';
 import 'youtube_browser.dart';
+import 'persistent_controls.dart';
+import 'queue_actions.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -83,7 +85,7 @@ class _RemoteShellState extends ConsumerState<RemoteShell> {
     final remote = ref.watch(remoteProvider);
     if (remote.connection == null) return const ConnectionScreen();
     final pages = [const HomeScreen(), SearchScreen(key: ValueKey(_sharedQuery), initialQuery: _sharedQuery),
-      const QueueScreen(), const ControlScreen(), const ProfileScreen()];
+      const QueueScreen(), const ProfileScreen()];
     return Scaffold(
       appBar: AppBar(title: const Text('ATFUTA / Remote'), actions: [
         Tooltip(message: remote.connected ? 'Đã kết nối' : 'Đang kết nối lại',
@@ -99,14 +101,16 @@ class _RemoteShellState extends ConsumerState<RemoteShell> {
             child: const Text('Thử lại'))]),
         Expanded(child: pages[_tab]),
       ])),
-      bottomNavigationBar: NavigationBar(selectedIndex: _tab,
+      bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+        const PersistentControls(),
+        NavigationBar(selectedIndex: _tab,
         onDestinationSelected: (index) => setState(() => _tab = index), destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Trang chủ'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Tìm bài'),
           NavigationDestination(icon: Icon(Icons.queue_music), label: 'Hàng chờ'),
-          NavigationDestination(icon: Icon(Icons.settings_remote_outlined), label: 'Điều khiển'),
           NavigationDestination(icon: Icon(Icons.person_outline), label: 'Cá nhân'),
         ]),
+      ]),
     );
   }
 }
@@ -340,43 +344,11 @@ class QueueScreen extends ConsumerWidget {
     return RefreshIndicator(onRefresh: () => ref.read(remoteProvider.notifier).sync(),
       child: ListView.builder(itemCount: queue.length, itemBuilder: (context, index) {
         final item = queue[index];
-        final mine = item.deviceId == state.connection?.deviceId;
         return ListTile(leading: Text('${index + 1}'), title: Text(item.song.title),
-          subtitle: Text('${item.requestedBy}${mine ? ' · Bài của bạn' : ''}'),
-          trailing: mine || state.canControl ? IconButton(tooltip: 'Xóa bài khỏi hàng chờ',
-            onPressed: state.connected ? () async {
-              try { await ref.read(remoteProvider.notifier).remove(item); }
-              catch (_) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Không xóa được bài. Hãy làm mới danh sách.'))); }
-            } : null, icon: const Icon(Icons.delete_outline)) : null);
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(item.requestedBy), QueueActions(item: item),
+          ]));
       }));
-  }
-}
-
-class ControlScreen extends ConsumerWidget {
-  const ControlScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(remoteProvider);
-    Future<void> command(String action) async {
-      try { await ref.read(remoteProvider.notifier).control(action); }
-      catch (_) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Máy chủ chưa thực hiện được lệnh điều khiển.'))); }
-    }
-    return ListView(padding: const EdgeInsets.all(24), children: [
-      Text('Điều khiển phòng', style: Theme.of(context).textTheme.headlineSmall),
-      const SizedBox(height: 16),
-      if (!state.canControl) const Text('Thiết bị của bạn đang ở chế độ khách. Chủ phòng điều khiển phát nhạc trên máy tính.'),
-      const SizedBox(height: 24),
-      Wrap(spacing: 16, runSpacing: 16, alignment: WrapAlignment.center, children: [
-        for (final entry in const <(String, String, IconData)>[
-          ('play', 'Phát', Icons.play_arrow), ('pause', 'Tạm dừng', Icons.pause),
-          ('stop', 'Dừng', Icons.stop), ('next', 'Bài tiếp', Icons.skip_next),
-          ('previous', 'Bài trước', Icons.skip_previous), ('replay', 'Phát lại', Icons.replay),
-        ]) FilledButton.tonalIcon(onPressed: state.canControl ? () => command(entry.$1) : null,
-          icon: Icon(entry.$3), label: Text(entry.$2)),
-      ]),
-    ]);
   }
 }
 
@@ -393,7 +365,7 @@ class ProfileScreen extends ConsumerWidget {
       const SizedBox(height: 24),
       ListTile(title: const Text('Máy chủ'), subtitle: Text(connection.baseUrl)),
       ListTile(title: const Text('Quyền'), subtitle: Text(state.currentRole == 'guest' ? 'Khách' : 'Quản trị')),
-      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.2.0 · Bản phát triển chưa nghiệm thu')),
+      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.3.1 · Bản phát triển chưa nghiệm thu')),
       const SizedBox(height: 24),
       OutlinedButton.icon(onPressed: () => ref.read(remoteProvider.notifier).disconnect(),
         icon: const Icon(Icons.logout), label: const Text('Rời phòng và xóa phiên kết nối')),

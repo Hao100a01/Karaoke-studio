@@ -1,5 +1,7 @@
 # Cài Android Remote 0.1.0 development
 
+**Bản Android hiện tại: [0.3.1](../releases/0.3.1-android.md)**, cài đè và dùng với Host Windows 0.3.0. Bản này sửa WebView cũ chặn tìm bài, thêm thanh điều khiển cố định và nút Chèn bài. Phần 0.1/0.2 bên dưới là lịch sử.
+
 **Không dùng APK 0.1.0 nữa:** bản này thiếu native camera/secure storage plugins đã xác nhận. Xem [cập nhật Host và Android 0.2.0](UPGRADE-0.2.0.md), cùng chữ ký debug để intended upgrade giữ dữ liệu. Phần dưới chỉ giữ thông tin lịch sử.
 
 Đã build APK thật và xác minh cấu trúc/chữ ký bằng Android tools chính thức. Đây là bản **development ký Android Debug**, chưa phải APK release production 1.0.0 và chưa được chạy trên thiết bị thật trong phiên phát triển này.

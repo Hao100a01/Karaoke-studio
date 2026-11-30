@@ -1,5 +1,7 @@
 # ATFUTA Remote 0.3 — Android development build
 
+**Android hiện tại 0.3.1/code 4 (30/11):** sửa WebView không hỗ trợ mute, điều khiển cố định trên thanh điều hướng và nút Chèn bài trong Hàng chờ. Tương thích Host 0.3.0; chỉ cập nhật APK. Analyzer 0 issue, 29 tests/build/signature/DEX PASS. [Bản cài và hướng dẫn](../../docs/releases/0.3.1-android.md), [manifest/bằng chứng](../../docs/testing/evidence/0.3.1-android/manifest.json). Các bản 0.3.0/0.2 bên dưới là lịch sử.
+
 **0.3 hiện tại:** tìm trực tiếp trên trang YouTube trong app, chạm video tự thêm và đóng sau Host xác nhận. Đã gỡ tìm kiếm Data API và nút mở browser ngoài. Analyzer không issue, 23 tests/build/signature/DEX PASS. APK: `releases/ATFUTA-Karaoke-Remote-v0.3.0-development.apk` tại root; version 0.3.0/code 3, 223,453,112 bytes, SHA256 `54ac7afab9d307cfde3d016f69c2d6a08a10322ea8925def5c9936ac0b9389ca`. Xem [release 0.3](../../docs/releases/0.3.0.md). Android 11 vật lý vẫn NOT_VERIFIED. Phần 0.2 bên dưới là lịch sử.
 
 Trạng thái: **Flutter analyzer, 21 unit/widget tests và build APK debug đã PASS trên Windows** với Flutter 3.50.1/Dart 3.14.0 portable. Đã kiểm tra cả các class native plugin bên trong DEX của APK. Android 11, camera và mạng LAN vẫn cần kiểm thử lại trên điện thoại thật.

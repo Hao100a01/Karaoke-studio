@@ -4,6 +4,8 @@
 
 Hệ thống karaoke Windows Host và Android Remote qua LAN, giao diện tiếng Việt. Bản phát triển **0.3.0** tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Đã gỡ tìm kiếm Data API và cấu hình key. **Cập nhật cả Host và Remote; chưa phải production 1.0.0.** Xem [bản mới](docs/releases/0.3.0.md).
 
+**Android 0.3.1 (30/11):** sửa lỗi WebView cũ chặn tìm bài, điều khiển cố định trên thanh điều hướng và nút Chèn bài trong Hàng chờ. Chỉ cập nhật APK; tương thích Host 0.3.0. [Hướng dẫn và bản cài](docs/releases/0.3.1-android.md).
+
 ## Tài liệu
 
 - [Yêu cầu sản phẩm](docs/PRD.md)

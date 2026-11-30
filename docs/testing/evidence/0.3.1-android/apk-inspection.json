@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-11-30T01:27:57.301Z",
+  "apk": "D:\\karaoke atfuta\\apps\\android\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+  "bytes": 223458037,
+  "sha256": "230fd442ede1c4344c596b82e2a07ab759a2977088285e97c58d4b336e937447",
+  "zipEntries": 545,
+  "flutterLibraries": [
+    "lib/arm64-v8a/libflutter.so",
+    "lib/armeabi-v7a/libflutter.so",
+    "lib/x86_64/libflutter.so"
+  ],
+  "manifestAndDexPresent": true,
+  "packageIdVerified": true,
+  "signingVerified": true,
+  "signingMode": "Android Debug",
+  "productionRelease": false,
+  "deviceExecution": "NOT_VERIFIED",
+  "nativePlugins": {
+    "registrant": true,
+    "camera": true,
+    "secureStorage": true,
+    "webView": true,
+    "mainActivity": true,
+    "nativeMuteBridge": true
+  }
+}

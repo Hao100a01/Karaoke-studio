@@ -7,6 +7,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'models.dart';
 import 'remote.dart';
 import 'video_selection.dart';
+import 'webview_compatibility.dart';
 
 class YoutubeBrowserScreen extends ConsumerStatefulWidget {
   const YoutubeBrowserScreen({super.key, required this.query});
@@ -47,14 +48,14 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
         throw PlatformException(code: 'UNSUPPORTED_PLATFORM');
       }
       await platform.setMediaPlaybackRequiresUserGesture(true);
-      // Muting is native, feature-gated and completed before the first loadRequest.
-      // No script is injected into YouTube and no player/ad controls are changed.
-      final muted = await _native.invokeMethod<bool>('muteBeforeNavigation', platform.webViewIdentifier);
-      if (muted != true) throw PlatformException(code: 'WEBVIEW_MUTE_FAILED');
+      final muted = await optionalWebViewMute(() => _native.invokeMethod<bool>(
+        'muteBeforeNavigation', platform.webViewIdentifier));
+      if (!muted) _pageMessage = 'Chế độ tương thích WebView: chạm bài để chọn, ứng dụng sẽ đóng trang video và thêm vào hàng chờ.';
       await _web.setNavigationDelegate(NavigationDelegate(
         onProgress: (value) { if (mounted) setState(() => _progress = value); },
         onNavigationRequest: (request) {
           if (!request.isMainFrame) return NavigationDecision.navigate;
+          if (request.url == 'about:blank') return NavigationDecision.navigate;
           final id = youtubeVideoId(request.url);
           if (id != null && isYoutubeBrowserUrl(request.url)) {
             unawaited(_select(request.url));
@@ -83,11 +84,9 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
       setState(() => _ready = true);
       await _web.loadRequest(youtubeSearchUri(_query.text));
     } on PlatformException catch (error) {
-      if (mounted) setState(() => _failure = error.code == 'WEBVIEW_MUTE_UNSUPPORTED'
-        ? 'Android System WebView trên điện thoại chưa hỗ trợ trình duyệt chọn bài im lặng. Cập nhật Android System WebView/Chrome rồi mở lại. Bạn vẫn có thể dán liên kết ở màn hình Tìm bài.'
-        : 'Chưa mở được trình duyệt chọn bài. Cài lại APK 0.2 và cập nhật Android System WebView. [${error.code}]');
+      if (mounted) setState(() => _failure = 'Chưa mở được trình duyệt chọn bài. Hãy thử mở lại hoặc cập nhật Android System WebView. [${error.code}]');
     } catch (_) {
-      if (mounted) setState(() => _failure = 'Trình duyệt chưa sẵn sàng. Hãy cập nhật Android System WebView và cài lại APK 0.2. [WEBVIEW_INIT]');
+      if (mounted) setState(() => _failure = 'Trình duyệt chưa sẵn sàng. Hãy mở lại hoặc cập nhật Android System WebView. [WEBVIEW_INIT]');
     }
   }
 
@@ -95,13 +94,14 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
     final id = youtubeVideoId(url);
     if (id == null || _selectingId != null || _closed) return;
     _selectingId = id;
-    if (returnToResults && _ready) {
-      if (!_closed) await _web.loadRequest(youtubeSearchUri(_query.text));
-    }
     try {
+      // Stop SPA video pages too, without depending on the optional mute API.
+      if (returnToResults && _ready && !_closed) await _web.loadRequest(Uri.parse('about:blank'));
       final accepted = await _selection.selectAndAdd(url);
       if (mounted && accepted) _finish();
+      else if (mounted && returnToResults) await _web.loadRequest(youtubeSearchUri(_query.text));
     }
+    catch (_) { if (mounted) setState(() => _pageMessage = 'Chưa chọn được bài. Hãy tìm lại và thử thêm lần nữa.'); }
     finally { if (_selectingId == id) _selectingId = null; }
   }
 
@@ -153,7 +153,7 @@ class _YoutubeBrowserScreenState extends ConsumerState<YoutubeBrowserScreen> {
               if (_selection.loading) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator()),
               if (_selection.error != null) Text(_selection.error!),
               const SizedBox(height: 8),
-              FilledButton.icon(onPressed: !connected || song == null || _selection.loading || _selection.adding || _selection.error == null ? null : _add,
+              if (_selection.error != null) FilledButton.icon(onPressed: !connected || song == null || _selection.loading || _selection.adding ? null : _add,
                 icon: const Icon(Icons.add_circle_outline),
                 label: Text(_selection.adding ? 'Đang thêm bài…' : 'Thử thêm lại')),
             ]));

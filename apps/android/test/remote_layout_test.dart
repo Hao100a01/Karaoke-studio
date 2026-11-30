@@ -1,0 +1,104 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:atfuta_remote/main.dart';
+import 'package:atfuta_remote/models.dart';
+import 'package:atfuta_remote/remote.dart';
+
+class FakeRemote extends RemoteController {
+  final bool admin;
+  FakeRemote({this.admin = true});
+  final actions = <String>[];
+  @override
+  RemoteState build() => RemoteState(connected: true,
+    connection: const SavedConnection('http://10.0.0.2:3210', 'test-only', 'Cuong', 'device-1', 'guest'),
+    snapshot: RoomSnapshot.fromJson({
+      'revision': 1, 'devices': [ {'id':'device-1','name':'Cuong','deviceName':'Android','connectedAt':'now','blocked':false,'role':admin ? 'admin' : 'guest','online':true} ],
+      'player': {'state':'PLAYING','current':null,'positionSeconds':4,'durationSeconds':100,'volume':50,'muted':false,'commandId':'cmd','commandAction':'PLAY','desiredState':'PLAYING'},
+      'queue': [for (final id in ['queue-1','queue-2']) {'id':id,'videoId':'M7lc1UVf-VE','title':'Một bài karaoke có tên rất dài để kiểm tra bố cục trên điện thoại nhỏ','deviceId':'device-1','requestedBy':'Cuong','channel':'YouTube','thumbnail':'','durationSeconds':100,'addedAt':'now'}],
+    }));
+  @override
+  Future<void> restore() async {}
+  @override
+  Future<void> control(String action, [Json body = const {}]) async { actions.add(action); }
+  @override
+  Future<void> insertNext(QueueItem item) async { actions.add('insert:${item.id}'); }
+}
+
+Future<void> mount(WidgetTester tester, FakeRemote remote, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(ProviderScope(overrides: [remoteProvider.overrideWith(() => remote)],
+    child: const RepaintBoundary(key: ValueKey('capture'), child: AtfutaApp())));
+  await tester.pumpAndSettle();
+}
+
+Future<void> capture(WidgetTester tester, String name) async {
+  await tester.runAsync(() async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('capture')));
+  final picture = await boundary.toImage();
+  final data = await picture.toByteData(format: ui.ImageByteFormat.png);
+  await Directory('.artifacts').create(recursive: true);
+  await File('.artifacts/$name.png').writeAsBytes(data!.buffer.asUint8List());
+  picture.dispose();
+  });
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    final sdk = Platform.environment['FLUTTER_ROOT'] ?? '../../.local-tools/flutter';
+    for (final font in [('Roboto', 'roboto-regular.ttf'), ('MaterialIcons', 'materialicons-regular.otf')]) {
+      final file = File('$sdk/bin/cache/artifacts/material_fonts/${font.$2}');
+      if (await file.exists()) {
+        final loader = FontLoader(font.$1)..addFont(Future.value(ByteData.sublistView(await file.readAsBytes())));
+        await loader.load();
+      }
+    }
+  });
+  testWidgets('controls stay above four-tab navigation across screens and insert uses selected queue identity', (tester) async {
+    final remote = FakeRemote();
+    await mount(tester, remote, const Size(375, 667));
+    expect(find.text('Điều khiển'), findsNothing);
+    final controlsY = tester.getTopLeft(find.byTooltip('Tạm dừng')).dy;
+    expect(controlsY, lessThan(tester.getTopLeft(find.byType(NavigationBar)).dy));
+    await tester.tap(find.byTooltip('Tạm dừng')); await tester.pumpAndSettle();
+    expect(remote.actions, contains('pause'));
+    await capture(tester, 'controls-portrait');
+    await tester.tap(find.text('Hàng chờ')); await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byTooltip('Tạm dừng')).dy, controlsY);
+    await tester.tap(find.text('Chèn bài').last); await tester.pumpAndSettle();
+    expect(remote.actions, contains('insert:queue-2'));
+    await capture(tester, 'queue-portrait');
+    await tester.tap(find.text('Cá nhân')); await tester.pumpAndSettle();
+    expect(find.byTooltip('Tạm dừng'), findsOneWidget);
+    await tester.tap(find.text('Tìm bài')); await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField).first);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomRight(find.byType(TextField).first).dy,
+      lessThan(tester.getTopLeft(find.byTooltip('Tạm dừng')).dy));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('landscape with large text has no overflow and guest controls are disabled', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final remote = FakeRemote(admin: false);
+    await mount(tester, remote, const Size(667, 375));
+    final pause = tester.widget<IconButton>(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Tạm dừng'));
+    expect(pause.onPressed, isNull);
+    await tester.tap(find.text('Hàng chờ')); await tester.pumpAndSettle();
+    final insert = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Chèn bài').first);
+    expect(insert.onPressed, isNull);
+    await capture(tester, 'controls-landscape-large-text');
+    expect(tester.takeException(), isNull);
+  });
+}

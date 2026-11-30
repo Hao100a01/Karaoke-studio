@@ -1,5 +1,7 @@
 # Công việc
 
+**Android 0.3.1 — 30/11:** WebView fallback, thanh điều khiển cố định không có tab riêng, nút Chèn bài theo queue ID và quyền Host 0.3 đã triển khai. Kết quả kiểm thử/build và giới hạn thiết bị thật: [release Android](docs/releases/0.3.1-android.md).
+
 Ngày: 28/11/2026. Bản sửa phát triển hiện tại: 0.3.0. DONE chỉ áp dụng phạm vi được ghi, không nghiệm thu production 1.0.0.
 
 0.3: gỡ Data API/key, tự thêm khi chọn video và đóng sau xác nhận trên Windows/Android đã triển khai. Root 37 tests, Android 23 tests/analyzer/build/DEX và Windows source chọn kết quả thật PASS. Xem [release](docs/releases/0.3.0.md). Các hàng 0.2 dưới đây là lịch sử; kiểm thử Android 11 thật vẫn cần người dùng thực hiện.

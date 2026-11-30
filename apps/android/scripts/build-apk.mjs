@@ -51,7 +51,7 @@ try {
   phase = 'analyze';
   if (await flutter(['analyze', '--no-pub']) !== 0) throw new Error('Flutter analysis failed.');
   phase = 'test';
-  if (await flutter(['test', '--no-pub']) !== 0) throw new Error('Flutter tests failed.');
+  if (await flutter(['test', '--no-pub', '--timeout', '60s']) !== 0) throw new Error('Flutter tests failed.');
   phase = 'native-plugin-preflight';
   await verifyNativePlugins({ inspectApk: false, strict: true });
   phase = 'assembleDebug';

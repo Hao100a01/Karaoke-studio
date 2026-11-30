@@ -1,5 +1,12 @@
 # Changelog
 
+## Android 0.3.1 development — 30/11/2026
+
+- Native mute tùy chọn để WebView cũ không chặn tìm bài; vẫn yêu cầu user gesture cho media và chặn/chuyển khỏi navigation video khi chọn.
+- Thanh điều khiển cố định trên thanh điều hướng; bỏ tab Điều khiển. Nút Chèn bài trong Hàng chờ đưa lượt chọn lên đầu để hát tiếp, không ngắt bài hiện tại; dùng endpoint priority của Host 0.3.
+- Giữ kiểm quyền quản trị, vô hiệu hóa khi mất kết nối, chống thao tác lặp lúc gửi và đồng bộ sau mutation. Sửa số phiên bản trong Cá nhân.
+- Thêm regression WebView không hỗ trợ mute, kiểm thử UI dọc/ngang/chữ lớn/bàn phím và request chèn đúng queue ID/revision.
+
 ## 0.3.0 development — 28/11/2026
 
 - Bỏ YouTube Data API/provider/cấu hình key và tìm kiếm API trong hai ứng dụng; endpoint cũ trả 410 hướng dẫn dùng YouTube picker.

@@ -185,6 +185,10 @@ class RemoteController extends Notifier<RemoteState> {
 
   Future<void> add(Song song) => _mutate('/queue', {'videoId': song.videoId, 'title': song.title});
   Future<void> remove(QueueItem item) => _mutate('/queue/${item.id}', {}, delete: true);
+  Future<void> insertNext(QueueItem item) {
+    if (!state.canControl) throw StateError('Chủ phòng cần cấp quyền quản trị để chèn bài.');
+    return _mutate('/queue/${item.id}/priority', {});
+  }
 
   Future<void> _mutate(String path, Json data, {bool delete = false}) async {
     final api = _api;

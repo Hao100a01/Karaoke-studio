@@ -1,5 +1,9 @@
 # Tiến độ và bằng chứng
 
+**30/11/2026 — Android 0.3.1:** sửa WebView không hỗ trợ mute, thanh điều khiển cố định và nút Chèn bài. Host giữ 0.3.0. [Bản vá và bằng chứng](docs/releases/0.3.1-android.md). Các báo cáo ngày 28/11 bên dưới là lịch sử.
+
+Đã đạt analyzer 0 issue, 29 Flutter tests và native build/signature/DEX. Root 37 tests PASS. Ảnh widget dọc/ngang/chữ lớn và bàn phím đã kiểm tra; snackbar không che nút. APK 0.3.1 đã lưu trong releases cùng manifest SHA256. Android 11 thật/tìm-chọn/âm thanh/camera vẫn NOT_VERIFIED; không coi test optional-mute helper là chạy WebView vật lý.
+
 Ngày: 28/11/2026. Bản hiện tại: **development 0.3.0**, chưa hoàn thành production 1.0.0.
 
 ## Luồng chọn bài 0.3.0
