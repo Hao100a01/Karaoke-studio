@@ -6,7 +6,6 @@ type Playlist={id:string;name:string;items:Song[]};
 type Session={id:string;name:string;started_at:string;ended_at:string|null};
 export function LibraryPanel({request,mutate,notify}:{request:Request;mutate:(path:string,body?:Record<string,unknown>,method?:string)=>Promise<void>;notify:(message:string)=>void}){
   const [favorites,setFavorites]=useState<Song[]>([]);
-  const [history,setHistory]=useState<Song[]>([]);
   const [playlists,setPlaylists]=useState<Playlist[]>([]);
   const [sessions,setSessions]=useState<Session[]>([]);
   const [mode,setMode]=useState('standard');
@@ -16,11 +15,11 @@ export function LibraryPanel({request,mutate,notify}:{request:Request;mutate:(pa
   const [sessionName,setSessionName]=useState('');
   const [busy,setBusy]=useState(false);
   async function load(){
-    const [fav,played,lists,party,queueMode]=await Promise.all([
-      request<{items:Song[]}>('/favorites'),request<{items:Song[]}>('/history'),
+    const [fav,lists,party,queueMode]=await Promise.all([
+      request<{items:Song[]}>('/favorites'),
       request<{items:Playlist[]}>('/playlists'),request<{items:Session[]}>('/sessions'),request<{mode:string}>('/queue/mode'),
     ]);
-    setFavorites(fav.items);setHistory(played.items);setPlaylists(lists.items);setSessions(party.items);setMode(queueMode.mode);
+    setFavorites(fav.items);setPlaylists(lists.items);setSessions(party.items);setMode(queueMode.mode);
   }
   async function run(action:()=>Promise<unknown>){setBusy(true);try{await action();await load();notify('Đã cập nhật thư viện.');}catch(error){notify((error as Error).message);}finally{setBusy(false);}}
   useEffect(()=>{void load().catch(error=>notify(error.message));},[]);
@@ -50,6 +49,5 @@ export function LibraryPanel({request,mutate,notify}:{request:Request;mutate:(pa
       {sessions.map(party=><article className="song" key={party.id}><div><h3>{party.name}</h3><p>{party.ended_at?'Đã kết thúc':'Đang diễn ra'} · {new Date(party.started_at).toLocaleString('vi-VN')}</p></div>{!party.ended_at&&<button disabled={busy} onClick={()=>void run(()=>request('/sessions/end','POST',{}))}>Kết thúc phiên</button>}</article>)}
       <form aria-label="Chế độ hàng chờ" action="/api/v1/queue/mode" method="post" onSubmit={event=>{event.preventDefault();void run(()=>mutate('/queue/mode',{mode}));}}><fieldset><legend>Chế độ hàng chờ</legend><div className="row"><input id="standard-mode" name="mode" type="radio" value="standard" checked={mode==='standard'} onChange={()=>setMode('standard')}/><label htmlFor="standard-mode">Theo thứ tự thêm</label><input id="fair-mode" name="mode" type="radio" value="fair" checked={mode==='fair'} onChange={()=>setMode('fair')}/><label htmlFor="fair-mode">Luân phiên người hát</label></div></fieldset><button disabled={busy} type="submit">Áp dụng chế độ</button></form>
     </section>
-    <section className="panel"><h2>Lịch sử đã hát</h2>{songList(history)}</section>
   </>;
 }

@@ -1,5 +1,7 @@
 # Tiến độ và bằng chứng
 
+**0.3.3 — yêu cầu mới:** bỏ Bài trước và lịch sử bài đã phát, chỉ phát tiến theo queue. Đã đạt root 42 tests/Android 29 tests và analyzer; Host đóng gói kiểm tra retired API/history UI và playback PASS. [Bản phát hành](docs/releases/0.3.3.md). AUD-02 không còn trong phạm vi, còn 4 finding audit mở. Các phần audit/phiên bản phía dưới giữ kết quả lịch sử.
+
 ## Kết luận audit hiện tại — 30/11/2026
 
 **MVP lõi chạy thật, đang hoàn thiện Phase 2–3; chưa đạt production 1.0.0.** Host 0.3.2 / Android 0.3.1. [Rà soát code/UI và checklist 48 hạng mục](docs/testing/PROJECT-AUDIT-2026-11-30.md) là kết luận hiện hành; các milestone phía dưới là lịch sử theo phiên bản.

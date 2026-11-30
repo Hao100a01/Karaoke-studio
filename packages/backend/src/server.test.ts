@@ -26,6 +26,42 @@ async function add(server:ReturnType<typeof createServer>,revision=0,idempotency
 }
 afterEach(async()=>{for(const server of servers.splice(0))await server.close();for(const folder of folders.splice(0))rmSync(folder,{recursive:true,force:true});});
 describe('server foundation',()=>{
+  it('only moves forward through queued entries and does not record played songs',async()=>{
+    const server=setup();const items=[];
+    for(let index=0;index<3;index++)items.push((await add(server,index,`forward-track-${index}`)).json().item);
+    await server.app.inject({method:'POST',url:'/api/v1/player/play',headers:authorization,payload:{}});
+    expect(server.getState().player.current?.id).toBe(items[0].id);
+    const current=server.getState();
+    expect((await server.app.inject({method:'POST',url:'/api/v1/player/previous',headers:authorization,payload:{}})).statusCode).toBe(410);
+    expect(server.getState()).toEqual(current);
+    for(const item of items.slice(1)){
+      await server.app.inject({method:'POST',url:'/api/v1/player/next',headers:authorization,payload:{}});
+      expect(server.getState().player.current?.id).toBe(item.id);
+    }
+    await server.app.inject({method:'POST',url:'/api/v1/player/next',headers:authorization,payload:{}});
+    expect(server.getState().player.current).toBeNull();expect(server.getState().queue).toHaveLength(0);
+    expect(server.store.db.prepare('SELECT COUNT(*) AS count FROM playback_history').get()?.count).toBe(0);
+    expect((await server.app.inject({url:'/api/v1/history',headers:authorization})).statusCode).toBe(410);
+  });
+  it('ended and play-now do not create playback history',async()=>{
+    const server=setup();const first=(await add(server)).json().item;const second=(await add(server,1,'forward-second')).json().item;
+    await server.app.inject({method:'POST',url:'/api/v1/player/play',headers:authorization,payload:{}});
+    await server.app.inject({method:'POST',url:'/api/v1/player/report',headers:authorization,payload:{state:'ENDED',queueItemId:first.id,videoId:first.videoId}});
+    expect(server.getState().player.current?.id).toBe(second.id);
+    const third=(await add(server,server.getState().revision,'forward-third')).json().item;
+    expect((await server.app.inject({method:'POST',url:`/api/v1/queue/${third.id}/play`,headers:authorization,payload:{revision:server.getState().revision,idempotencyKey:'forward-play-now'}})).statusCode).toBe(200);
+    expect(server.store.db.prepare('SELECT COUNT(*) AS count FROM playback_history').get()?.count).toBe(0);
+  });
+  it('new backups omit history and older backup history is ignored without deleting legacy rows',async()=>{
+    const server=setup();const item=(await add(server)).json().item;
+    server.store.db.prepare('INSERT INTO playback_history VALUES(?,?,?)').run(crypto.randomUUID(),JSON.stringify(item),new Date().toISOString());
+    const snapshot=(await server.app.inject({url:'/api/v1/backup',headers:authorization})).json();
+    expect(snapshot.history).toBeUndefined();
+    const legacy={...snapshot,history:[{id:crypto.randomUUID(),item,playedAt:new Date().toISOString()}]};
+    expect((await server.app.inject({method:'POST',url:'/api/v1/restore',headers:authorization,payload:{revision:1,idempotencyKey:'legacy-history-restore',snapshot:legacy}})).statusCode).toBe(200);
+    expect(server.store.db.prepare('SELECT COUNT(*) AS count FROM playback_history').get()?.count).toBe(1);
+    expect((await server.app.inject({url:'/api/v1/backup',headers:authorization})).json().history).toBeUndefined();
+  });
   it.each(['QR','code'])('new %s pairing immediately controls playback and inserts next while preserving host-only actions and revocation',async(kind)=>{
     const server=setup();
     const issued=(await server.app.inject({method:'POST',url:'/api/v1/auth/pairing',headers:authorization})).json();

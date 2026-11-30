@@ -1,6 +1,6 @@
 # ATFUTA Karaoke Studio
 
-**Audit 30/11/2026:** MVP lõi đã chạy, còn **5 vấn đề mở** và các chức năng/kiểm thử vật lý chưa hoàn tất. Xem [checklist 48 hạng mục và đánh giá code/UI](docs/testing/PROJECT-AUDIT-2026-11-30.md), [công việc ưu tiên](TASKS.md) và [nghiệm thu 1.0](docs/testing/ACCEPTANCE.md).
+**Hiện tại 0.3.3:** bỏ Bài trước và lịch sử đã phát, chỉ phát tiến theo hàng chờ. [Cập nhật Windows + Android](docs/releases/0.3.3.md). Audit còn 4 vấn đề mở; AUD-02 đã loại khỏi phạm vi theo yêu cầu. Xem [audit baseline](docs/testing/PROJECT-AUDIT-2026-11-30.md) và [công việc ưu tiên](TASKS.md).
 
 **Your Music. Your Party. Your Karaoke.**
 

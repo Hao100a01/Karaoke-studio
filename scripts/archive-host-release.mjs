@@ -14,5 +14,6 @@ for(const [dir,file] of [[playbackDir,'windows-playback.json'],[searchDir,'windo
   await copyFile(resolve(dir,'results.json'),join(target,file));
 }
 await copyFile(`releases/manifest-v${version}.json`,join(target,'release-manifest.json'));
-await writeFile(join(target,'summary.json'),JSON.stringify({version,rootTests:tests.numPassedTests,androidApk:'0.3.1 unchanged',physicalAndroid:'NOT_VERIFIED'},null,2)+'\n');
+const androidVersion=/^version: (\S+)$/m.exec(await readFile('apps/android/pubspec.yaml','utf8'))?.[1];
+await writeFile(join(target,'summary.json'),JSON.stringify({version,rootTests:tests.numPassedTests,androidApk:androidVersion,physicalAndroid:'NOT_VERIFIED'},null,2)+'\n');
 console.log(target);

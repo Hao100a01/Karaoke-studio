@@ -2,6 +2,8 @@
 
 Hiện trạng: Host **0.3.2**, Android **0.3.1**. [Audit và checklist chi tiết](PROJECT-AUDIT-2026-11-30.md) đối chiếu master prompt với yêu cầu thay đổi. PASS phần mềm không tự trở thành PASS cho thiết bị hoặc production.
 
+Cập nhật **0.3.3** cho cả hai: Bài trước và lịch sử playback đã bỏ theo yêu cầu. AUD-02 được loại khỏi phạm vi; các dòng/bằng chứng 0.3.2/0.3.1 bên dưới là baseline. Root hiện 42 tests, Android 29 tests; còn AUD-01/03/04/05.
+
 | ID | Tiêu chí hiện hành | Bằng chứng phần mềm hiện có | Còn cần để nghiệm thu 1.0 |
 |---|---|---|---|
 | A01 | Cài/chạy Windows 10/11 | Có Setup/Portable và executable E2E trên máy dev | Clean-machine/OS matrix, wrapper launch |
@@ -31,7 +33,7 @@ Hiện trạng: Host **0.3.2**, Android **0.3.1**. [Audit và checklist chi ti�
 - [ ] Camera QR và mã tay; vào mới có quyền control/chèn, không thao tác cấp quyền PC.
 - [ ] Tìm YouTube, chạm bài có tên, xuất hiện Host một lần, picker đóng, không phát nhạc trùng.
 - [ ] Chèn standard và fair khi nhiều người chọn; bài hiện tại không đổi, lượt tiếp đúng ưu tiên.
-- [ ] Play/pause/stop/next/previous/replay; volume/mute/seek sau khi UI hoàn thiện.
+- [ ] Play/pause/stop/next/replay; volume/mute/seek sau khi UI hoàn thiện. Không yêu cầu Previous hoặc lịch sử bài đã phát.
 - [ ] Mất Wi-Fi/reconnect/Host restart không mất queue hoặc lặp lệnh/tự autoplay.
 - [ ] 10 remote, số đo latency; HDMI hotplug và âm thanh.
 - [ ] Video lỗi/ENDED thật, error policy; clean install/cài đè và signed release.

@@ -124,8 +124,8 @@ export function createServer(options:ServerOptions) {
     else if(++current.count>(key.endsWith(':auth')?30:600)) throw new ApiError(429,'RATE_LIMIT','Quá nhiều yêu cầu. Hãy thử lại sau.');
     if(rate.size>10000) for(const [entry,value] of rate) if(value.reset<Date.now()) rate.delete(entry);
   });
-  app.get('/api/v1/health',async()=>({status:'ok',service:'atfuta-karaoke-host',version:options.version??'0.3.2',schemaVersion:1,instanceId,serverTime:now(),pairingRequired:true,pairingTokenTtlSeconds:Math.max(0,Math.round((options.pairingTtlMs??120000)/1000))}));
-  app.get('/api/v1/server/info',async()=>({name:options.roomName??'ATFUTA Karaoke Studio',version:options.version??'0.3.2',pairingRequired:true}));
+  app.get('/api/v1/health',async()=>({status:'ok',service:'atfuta-karaoke-host',version:options.version??'0.3.3',schemaVersion:1,instanceId,serverTime:now(),pairingRequired:true,pairingTokenTtlSeconds:Math.max(0,Math.round((options.pairingTtlMs??120000)/1000))}));
+  app.get('/api/v1/server/info',async()=>({name:options.roomName??'ATFUTA Karaoke Studio',version:options.version??'0.3.3',pairingRequired:true}));
   app.post('/api/v1/auth/pairing',async(request)=>{
     host(request); const token=secret(); const expiresAt=Date.now()+(options.pairingTtlMs??120000);
     for(const [key,record] of pairing) if(record.expiresAt<Date.now()) pairing.delete(key);
@@ -209,7 +209,6 @@ export function createServer(options:ServerOptions) {
     const by=manager(request);const body=mutationSchema.parse(request.body);const id=z.string().uuid().parse((request.params as {id:string}).id);let nextPlayer:PlayerState|undefined;
     const result=mutate(by,body,'queue:play-now',{id},()=>{
       const items=queue();const current=items.find(item=>item.id===id);if(!current)throw new ApiError(404,'NOT_FOUND','Không tìm thấy bài hát.');
-      if(player.current)store.db.prepare('INSERT INTO playback_history VALUES(?,?,?)').run(randomUUID(),JSON.stringify(player.current),now());
       saveQueue(fairQueue(items.filter(item=>item.id!==id),current.deviceId));nextPlayer={...player,current,state:'LOADING',desiredState:'PLAYING',commandAction:'LOAD',positionSeconds:0,requestedPositionSeconds:0,durationSeconds:current.durationSeconds,commandId:randomUUID()};delete nextPlayer.error;
       store.db.prepare('INSERT INTO playback_state VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(JSON.stringify(nextPlayer));return {ok:true};
     });if(nextPlayer)player=nextPlayer;broadcast('queue:updated');broadcast('player:state');return result;
@@ -239,22 +238,17 @@ export function createServer(options:ServerOptions) {
   });
   function next() {
     store.transaction(()=>{
-      if(player.current) store.db.prepare('INSERT INTO playback_history VALUES(?,?,?)').run(randomUUID(),JSON.stringify(player.current),now());
       const items=queue();const current=items.shift()??null;saveQueue(fairQueue(items,current?.deviceId));
       player={...player,current,state:current?'LOADING':'IDLE',desiredState:current?'PLAYING':'IDLE',commandAction:current?'LOAD':'STOP',requestedPositionSeconds:0,positionSeconds:0,durationSeconds:current?.durationSeconds??0,commandId:randomUUID()};
       delete player.error;savePlayer();store.db.prepare("UPDATE settings SET value=CAST(value AS INTEGER)+1 WHERE key='revision'").run();
     });broadcast('queue:updated');broadcast('player:state');
   }
+  app.post('/api/v1/player/previous',async(request)=>{manager(request);throw new ApiError(410,'PREVIOUS_REMOVED','Ứng dụng chỉ phát tiếp theo hàng chờ; chức năng Bài trước đã bỏ.');});
   app.post('/api/v1/player/:action',async(request)=>{
-    manager(request);const action=z.enum(['play','pause','stop','next','previous','replay','seek','volume','mute']).parse((request.params as {action:string}).action);
+    manager(request);const action=z.enum(['play','pause','stop','next','replay','seek','volume','mute']).parse((request.params as {action:string}).action);
     const body=z.object({positionSeconds:z.number().min(0).max(86400).optional(),volume:z.number().int().min(0).max(100).optional(),muted:z.boolean().optional()}).parse(request.body??{});
     if(action==='next'||(action==='play'&&!player.current)){next();return player;}
-    if(action==='previous') {
-      const row=store.db.prepare('SELECT data FROM playback_history ORDER BY played_at DESC,rowid DESC LIMIT 1').get() as {data:string}|undefined;
-      if(!row) throw new ApiError(409,'NO_PREVIOUS','Chưa có bài trước đó.');
-      const previous=JSON.parse(row.data) as QueueItem;
-      store.transaction(()=>{if(player.current)saveQueue([{...player.current,id:randomUUID()},...queue()]);player={...player,current:{...previous,id:randomUUID()},state:'LOADING',desiredState:'PLAYING',commandAction:'LOAD',requestedPositionSeconds:0,positionSeconds:0,commandId:randomUUID()};savePlayer();store.db.prepare("UPDATE settings SET value=CAST(value AS INTEGER)+1 WHERE key='revision'").run();});broadcast('queue:updated');
-    } else {
+    {
       if(['play','pause','replay','seek'].includes(action)&&!player.current) throw new ApiError(409,'NO_TRACK','Chưa có bài đang phát.');
       if(action==='play') player.desiredState='PLAYING';if(action==='pause')player.desiredState='PAUSED';
       if(action==='stop'){player.desiredState='STOPPED';player.requestedPositionSeconds=0;}
@@ -273,7 +267,7 @@ export function createServer(options:ServerOptions) {
     if(body.state==='ENDED'&&player.current){next();return player;}
     player={...player,state:body.state,positionSeconds:body.positionSeconds??player.positionSeconds,durationSeconds:body.durationSeconds??player.durationSeconds,...(body.error?{error:body.error}:{})};savePlayer();broadcast('player:state');return player;
   });
-  app.get('/api/v1/history',async(request)=>{actor(request);return {items:(store.db.prepare('SELECT data,played_at FROM playback_history ORDER BY played_at DESC LIMIT 100').all() as {data:string;played_at:string}[]).map(row=>({...JSON.parse(row.data),playedAt:row.played_at}))};});
+  app.get('/api/v1/history',async(request)=>{actor(request);throw new ApiError(410,'HISTORY_REMOVED','Ứng dụng không lưu lịch sử bài đã phát.');});
   registerLibrary(app,store,actor,selectedSong);
   app.get('/api/v1/sessions',async(request)=>{
     actor(request);const items=store.db.prepare('SELECT * FROM karaoke_sessions ORDER BY started_at DESC LIMIT 100').all();return {items,currentSessionId:sessionId};

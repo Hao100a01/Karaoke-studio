@@ -2,7 +2,7 @@
 
 Ngày lập: 28/11/2026. Slogan: **Your Music. Your Party. Your Karaoke.**
 
-Cập nhật yêu cầu hiện hành: **30/11/2026**, Host 0.3.2 / Android 0.3.1. [Checklist 48 hạng mục và audit code/UI](testing/PROJECT-AUDIT-2026-11-30.md) là bảng tiến độ hiện tại. Các chức năng mô tả dưới đây là mục tiêu sản phẩm, không mặc định đã hoàn thành.
+Cập nhật yêu cầu hiện hành: **30/11/2026**, Host/Android **0.3.3**: bỏ Bài trước và lịch sử bài đã phát; chỉ phát tiến theo queue. [Checklist 48 hạng mục và audit code/UI](testing/PROJECT-AUDIT-2026-11-30.md) là baseline rà soát, được điều chỉnh trong [TASKS](../TASKS.md). Các chức năng mô tả dưới đây là mục tiêu, không mặc định đã hoàn thành.
 
 ## Mục tiêu
 
@@ -34,10 +34,10 @@ Cập nhật yêu cầu hiện hành: **30/11/2026**, Host 0.3.2 / Android 0.3.1
 - Luồng tìm tên/ca sĩ/keyword và danh sách kết quả dùng giao diện YouTube chính thức; tự bổ sung karaoke, chạm chọn/thêm/đóng. Metadata lấy riêng cho video đã chọn; không cam kết duration khi oEmbed không cung cấp. Phân trang/debounce của custom Data API search đã được thay bằng website. Playlist nội bộ nhận danh sách URL; YouTube playlist import chưa có.
 - Bộ lọc nam/nữ/song ca/thể loại dựa trên keyword và metadata; không cam kết tone nhạc chính xác.
 - Queue có ID riêng cho mỗi lượt hát, người chọn/thời điểm, batch, next/priority, reorder, xóa và xác nhận clear; cảnh báo trùng nhưng cho phép hát lại theo chính sách.
-- Playback IDLE/LOADING/BUFFERING/PLAYING/PAUSED/ENDED/ERROR; play/pause/stop/next/previous/replay/seek/volume/mute; xử lý autoplay blocked và error.
+- Playback IDLE/LOADING/BUFFERING/PLAYING/PAUSED/ENDED/ERROR; play/pause/stop/next/replay/seek/volume/mute; xử lý autoplay blocked và error. Không quay về bài đã qua hoặc ghi lịch sử playback.
 - Dual screen có một playback owner; UI điều khiển không tạo player thứ hai. QR và thông tin tiếp theo nằm ngoài vùng video.
 - Device management có quyền Guest/Admin/Host; pairing mới mặc định Admin để điều khiển/chèn ngay. Guest là quyền sau khi Host thu hồi. Mọi quyền kiểm tại server; chặn thiết bị vô hiệu hóa REST/socket.
-- Library lưu metadata cùng freshness timestamp; refresh/xóa theo chính sách API. Favorites/history là dữ liệu cục bộ, không phải lượt thích hoặc lịch sử trên YouTube.
+- Library lưu metadata cùng freshness timestamp; refresh/xóa theo chính sách API. Favorites/playlist là dữ liệu cục bộ, không phải lượt thích YouTube. Không có mục Lịch sử đã hát; backup mới không xuất lịch sử.
 - Settings mục tiêu gồm phòng, mạng, cổng, màn hình, volume, auto next, giới hạn, backup/restore và diagnostics. Cấu hình YouTube API key đã bỏ theo yêu cầu.
 
 ## Yêu cầu phi chức năng

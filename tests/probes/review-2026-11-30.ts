@@ -19,16 +19,8 @@ async function main(){
     await add('ABCDEFGHIJK',a);
     const after=server.getState().queue.map(x=>({id:x.id,singer:x.requestedBy}));
     report.findings.push({id:'AUD-01',scenario:'Fair mode: prioritize A then add another A song',expectedNextId:priority.id,actualNextId:after[0]?.id,priorityLost:after[0]?.id!==priority.id,before,after});
-    await request('/api/v1/queue/clear',{revision:server.getState().revision,idempotencyKey:crypto.randomUUID()});
-    // Start a clean history so repeated Previous can be measured independently.
-    server.store.db.prepare('DELETE FROM playback_history').run();
-    await add('M7lc1UVf-VE');await add('dQw4w9WgXcQ');await add('abcdefghijk');
-    await request('/api/v1/player/next');
-    server.store.db.prepare('DELETE FROM playback_history').run();
-    await request('/api/v1/player/next');await request('/api/v1/player/next');
-    await request('/api/v1/player/previous');const first=server.getState().player.current?.videoId;
-    await request('/api/v1/player/previous');const second=server.getState().player.current?.videoId;
-    report.findings.push({id:'AUD-02',scenario:'Play A,B,C then press Previous twice',expected:['dQw4w9WgXcQ','M7lc1UVf-VE'],actual:[first,second],repeatsSameTrack:first===second});
+    const retired=await server.app.inject({method:'POST',url:'/api/v1/player/previous',headers:header,payload:{}});
+    report.findings.push({id:'AUD-02',status:'REMOVED_BY_PRODUCT_REQUIREMENT',httpStatus:retired.statusCode});
   }finally{await server.close();}
   await writeFile('artifacts/audit-2026-11-30/backend-probes.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));

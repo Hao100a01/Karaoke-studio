@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-11-30T09:07:03.687Z",
+  "completedAt": "2026-11-30T09:09:06.807Z",
+  "exitCode": 0,
+  "mode": "debug",
+  "sdkRoot": "D:/atfuta-karaoke-sdk",
+  "javaHome": "D:\\karaoke atfuta\\.local-tools\\jdk\\jdk-17.0.21.1+2",
+  "flutterRoot": "D:\\karaoke atfuta\\.local-tools\\flutter",
+  "apk": "D:\\karaoke atfuta\\apps\\android\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+  "apkBytes": 188671100,
+  "lockfilePresent": true,
+  "phase": "complete",
+  "failure": null,
+  "nativePlugins": {
+    "checkedAt": "2026-11-30T09:09:06.624Z",
+    "metadataPresent": true,
+    "registrantSourcePresent": true,
+    "sourcePlugins": {
+      "registrant": true,
+      "camera": true,
+      "secureStorage": true,
+      "webView": true
+    },
+    "apkDeclaredClasses": {
+      "registrant": true,
+      "camera": true,
+      "secureStorage": true,
+      "webView": true,
+      "mainActivity": true,
+      "nativeMuteBridge": true
+    }
+  }
+}

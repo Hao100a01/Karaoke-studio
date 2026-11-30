@@ -1,0 +1,22 @@
+{
+  "version": "0.3.3",
+  "versionCode": 5,
+  "channel": "development",
+  "hostCompatibility": "0.3.3",
+  "createdAt": "2026-11-30T09:10:33.060Z",
+  "artifact": "ATFUTA-Karaoke-Remote-v0.3.3-development.apk",
+  "bytes": 188671100,
+  "sha256": "f03f8f37a81ee56507e571df04dc4157039999294745dce72ab42d3b19d3d9a4",
+  "analyzer": "PASS",
+  "flutterTests": 29,
+  "nativePlugins": {
+    "registrant": true,
+    "camera": true,
+    "secureStorage": true,
+    "webView": true,
+    "mainActivity": true,
+    "nativeMuteBridge": true
+  },
+  "signingMode": "Android Debug",
+  "deviceExecution": "NOT_VERIFIED"
+}

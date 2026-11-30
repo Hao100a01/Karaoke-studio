@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 development — 30/11/2026
+
+- Bỏ Bài trước khỏi Android và Host; chỉ chuyển tiến theo queue. Không ghi playback history qua Next/ENDED/play-now.
+- Bỏ mục lịch sử Desktop và xuất/khôi phục history. Đọc backup cũ tương thích, bỏ qua history; dữ liệu legacy không bị tự xóa.
+- API cũ previous/history trả 410; regression tests bảo đảm không đổi state khi gọi lệnh cũ. Root 42 tests và Android 29 tests/analyzer PASS.
+- AUD-02 được loại khỏi phạm vi sản phẩm; các finding AUD-01/03/04/05 vẫn mở.
+
 ## Audit hiện trạng — 30/11/2026 (giữ version phát hành)
 
 - Đối chiếu master prompt và thay đổi của chủ dự án; checklist 48 hạng mục, cập nhật PRD/roadmap/TASKS/acceptance theo luồng không API key, tự thêm/đóng, thanh điều khiển cố định và tự quyền sau pairing.

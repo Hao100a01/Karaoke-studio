@@ -1,6 +1,6 @@
 # Checklist công việc hiện tại
 
-Rà soát **30/11/2026**, baseline `4fe5c97`. Windows Host **0.3.2**, Android **0.3.1**. Dự án có MVP chạy thật và development artifacts; **chưa đạt production 1.0.0**.
+Rà soát **30/11/2026**, baseline `4fe5c97`; yêu cầu cập nhật **0.3.3** cho cả Host/Android: chỉ phát tiến, bỏ Bài trước và không ghi lịch sử đã phát. Dự án có MVP chạy thật và development artifacts; **chưa đạt production 1.0.0**.
 
 [Audit code/UI và checklist 48 hạng mục](docs/testing/PROJECT-AUDIT-2026-11-30.md) · [Nghiệm thu 1.0](docs/testing/ACCEPTANCE.md) · [Bằng chứng mới](docs/testing/evidence/audit-2026-11-30/) · [TASKS trước audit](docs/testing/evidence/audit-2026-11-30/tasks-before-audit.md).
 
@@ -11,7 +11,7 @@ Rà soát **30/11/2026**, baseline `4fe5c97`. Windows Host **0.3.2**, Android **
 - [x] Player thật có progress; một playback owner và window phát riêng.
 - [x] QR/mã pairing mới tự có quyền control/chèn; thu hồi/chặn vẫn được kiểm ở server.
 - [x] APK native plugin/camera/storage/WebView được đóng gói, Android 0.3.1 có WebView fallback, thanh điều khiển cố định và Chèn bài.
-- [x] Favorites/playlist/history/session/device quản lý cơ bản.
+- [x] Favorites/playlist/session/device quản lý cơ bản; playback history bỏ theo yêu cầu 0.3.3.
 - [x] Kiểm tra mới: root 39/39, Flutter 29/29/analyzer 0 issue, typecheck/build/protocol PASS; npm audit 0/513; 3 artifacts hash khớp.
 
 Các mục trên là kết quả phần mềm, không tự nghiệm thu Android/HDMI/LAN vật lý.
@@ -21,17 +21,17 @@ Các mục trên là kết quả phần mềm, không tự nghiệm thu Android/
 | ID | Ưu tiên | Việc | Acceptance | Trạng thái |
 |---|---|---|---|---|
 | AUD-01 | P1 | Giữ ưu tiên khi Fair Queue nhận bài mới | Chèn → add/batch → bài vẫn đúng lượt ưu tiên; regression test | OPEN |
-| AUD-02 | P2 | Previous đi lùi đúng lịch sử | A→B→C, Previous hai lần về B→A | OPEN |
+| AUD-02 | — | Bỏ Previous và lịch sử đã phát theo yêu cầu | Không có nút; API cũ 410, Next/ENDED/play-now không ghi history | REMOVED / SW PASS |
 | AUD-03 | P2 | Focus ô tìm kiếm không bị footer che | 800×600, keyboard/tab/zoom và scroll | OPEN |
 | AUD-04 | P2 | Volume dùng được ở cửa sổ hẹp | Có control thay thế khi width ≤950px | OPEN |
 | AUD-05 | P3 | Accessible name cho dialog clear | Dialog có tên, focus và Escape đúng | OPEN |
 
 ## Phần còn thiếu trong phạm vi gốc
 
-- [ ] Desktop/Android controller đầy đủ: stop/previous/seek/volume/mute theo từng nền tảng.
+- [ ] Desktop/Android controller đầy đủ: stop/seek/volume/mute theo từng nền tảng; Previous đã bỏ.
 - [ ] Queue UI: phát ngay, cảnh báo trùng, addedAt, duration unknown/ETA; kéo thả có phương án nút thay thế.
 - [ ] TV idle QR; hoàn thiện Dashboard thumbnail/next/device/Internet status.
-- [ ] Android favorites/history và profile; library search/theme/frequent/recent.
+- [ ] Android favorites và profile; library search/theme/recent. Không yêu cầu lịch sử bài đã phát.
 - [ ] Settings phòng/port/theme/ngôn ngữ/default volume/auto next/error policy/limits/startup/export diagnostics.
 - [ ] Session stats theo phiên/người, auth refresh, OpenAPI toàn bộ routes.
 - [ ] CI E2E/native-plugin gates, production signing và chính sách metadata/transport hoàn chỉnh.

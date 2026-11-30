@@ -32,7 +32,6 @@ class _PersistentControlsState extends ConsumerState<PersistentControls> {
             textAlign: TextAlign.center),
           Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
             for (final entry in <(String, String, IconData)>[
-              ('previous', 'Bài trước', Icons.skip_previous),
               ('replay', 'Phát lại', Icons.replay),
               (playing ? 'pause' : 'play', playing ? 'Tạm dừng' : 'Phát', playing ? Icons.pause : Icons.play_arrow),
               ('next', 'Bài tiếp', Icons.skip_next),

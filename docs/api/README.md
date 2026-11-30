@@ -1,4 +1,4 @@
-# API Host 0.3.2
+# API Host 0.3.3
 
 Nguồn routes thực tế: `packages/backend/src/index.ts` và `library.ts`. Schema nguồn chuẩn tại `packages/protocol/src/index.ts`; `npm run protocol:generate` sinh [JSON Schema](../../packages/protocol/generated/schema.json), [OpenAPI một phần](../../packages/protocol/generated/openapi.json) và Dart DTO. `npm run protocol:check` phát hiện drift. OpenAPI hiện chỉ mô tả state/player-state, chưa toàn bộ API.
 
@@ -26,12 +26,12 @@ REST trừ health/info/pair yêu cầu `Authorization: Bearer <token>`. Host tok
 | GET /api/v1/songs/search | Session | Đã ngừng: 410 SEARCH_IN_YOUTUBE, dùng trình chọn YouTube trong app |
 | GET /api/v1/songs/:videoId | Session | oEmbed chính thức chỉ cho video đã chọn, không cần key |
 | GET /api/v1/player/state | Session | PlayerState |
-| POST /api/v1/player/:action | Host/Admin | play/pause/stop/next/previous/replay/seek/volume/mute |
+| POST /api/v1/player/:action | Host/Admin | play/pause/stop/next/replay/seek/volume/mute; previous đã ngừng, trả 410 |
 | POST /api/v1/player/report | Host player | state,positionSeconds?,durationSeconds?,videoId?,queueItemId?,error? |
 | GET /api/v1/devices | Host | items |
 | POST /api/v1/devices/:id/block | Host | Revoke sessions và disconnect sockets |
 | PATCH /api/v1/devices/:id/role | Host | role guest/admin; hiệu lực REST ngay |
-| GET /api/v1/history | Session | Tối đa100 playback history gần nhất |
+| GET /api/v1/history | Session | Đã ngừng: 410 HISTORY_REMOVED, không ghi lịch sử playback mới |
 | GET /api/v1/sessions | Session | items,currentSessionId |
 | POST /api/v1/sessions | Host | name; một session active |
 | POST /api/v1/sessions/end | Host | Kết thúc session hiện tại |

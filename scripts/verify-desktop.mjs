@@ -77,6 +77,17 @@ try {
   results.checks.push('Restoring backup while same queue item plays cues PAUSED without autoplay');
   await display.screenshot({path:join(dataDir,'restored.png'),fullPage:true});
   await control.getByRole('button',{name:'Thư viện & phiên'}).click();
+  assert.equal(await control.getByRole('heading',{name:'Lịch sử đã hát',exact:true}).count(),0);
+  const forwardOnly=await control.evaluate(async()=>{
+    const c=await window.atfuta.bootstrap();const headers={Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'};
+    const before=await(await fetch(c.baseUrl+'/api/v1/state',{headers})).json();
+    const previous=await fetch(c.baseUrl+'/api/v1/player/previous',{method:'POST',headers,body:'{}'});
+    const history=await fetch(c.baseUrl+'/api/v1/history',{headers});
+    const after=await(await fetch(c.baseUrl+'/api/v1/state',{headers})).json();
+    return {previousStatus:previous.status,historyStatus:history.status,unchanged:before.player.commandId===after.player.commandId&&JSON.stringify(before.queue)===JSON.stringify(after.queue)};
+  });
+  assert.deepEqual(forwardOnly,{previousStatus:410,historyStatus:410,unchanged:true});
+  results.checks.push('Forward-only playback: Previous/history are retired, no history UI, retired commands leave current queue unchanged');
   await control.getByRole('heading',{name:'Bộ sưu tập của bạn'}).waitFor();
   await control.getByLabel('URL YouTube hoặc Video ID').fill('https://youtu.be/M7lc1UVf-VE');
   await control.getByRole('button',{name:'Lưu yêu thích',exact:true}).click();

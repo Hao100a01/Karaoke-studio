@@ -103,7 +103,7 @@ void app.whenReady().then(async () => {
     if(result.canceled||!result.filePaths[0])return {restored:false};
     const path=result.filePaths[0];if(statSync(path).size>16*1024*1024)throw new Error('Backup vượt giới hạn 16 MiB.');
     const snapshot=JSON.parse(readFileSync(path,'utf8'));
-    const choice=await dialog.showMessageBox({type:'warning',title:'Khôi phục backup?',message:'Khôi phục sẽ thay thế hàng chờ, thư viện và lịch sử hiện tại.',detail:'Thiết bị kết nối được giữ lại. Video sẽ không tự phát sau khôi phục.',buttons:['Hủy','Khôi phục'],defaultId:0,cancelId:0});
+    const choice=await dialog.showMessageBox({type:'warning',title:'Khôi phục backup?',message:'Khôi phục sẽ thay thế hàng chờ, thư viện và phiên karaoke hiện tại.',detail:'Thiết bị kết nối được giữ lại. Video sẽ không tự phát sau khôi phục.',buttons:['Hủy','Khôi phục'],defaultId:0,cancelId:0});
     if(choice.response!==1)return {restored:false};
     const response=await server.app.inject({url:'/api/v1/restore',method:'POST',headers:{authorization:`Bearer ${hostToken}`},payload:{revision:server.getState().revision,idempotencyKey:randomUUID(),snapshot}});
     if(response.statusCode!==200)throw new Error(response.json().message??'Backup không hợp lệ.');

@@ -1,0 +1,6 @@
+{
+  "version": "0.3.3",
+  "rootTests": 42,
+  "androidApk": "0.3.3+5",
+  "physicalAndroid": "NOT_VERIFIED"
+}

@@ -66,6 +66,7 @@ void main() {
     final remote = FakeRemote();
     await mount(tester, remote, const Size(375, 667));
     expect(find.text('Điều khiển'), findsNothing);
+    expect(find.byTooltip('Bài trước'), findsNothing);
     final controlsY = tester.getTopLeft(find.byTooltip('Tạm dừng')).dy;
     expect(controlsY, lessThan(tester.getTopLeft(find.byType(NavigationBar)).dy));
     await tester.tap(find.byTooltip('Tạm dừng')); await tester.pumpAndSettle();

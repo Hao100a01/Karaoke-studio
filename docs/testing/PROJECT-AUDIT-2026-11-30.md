@@ -1,5 +1,7 @@
 # Rà soát codebase, giao diện và yêu cầu — 30/11/2026
 
+**Điều chỉnh sau audit — 0.3.3:** chủ dự án yêu cầu bỏ Bài trước và không lưu lịch sử bài đã phát. AUD-02 được loại khỏi phạm vi, còn AUD-01/03/04/05 mở. Báo cáo dưới đây là snapshot baseline `4fe5c97`, không phải yêu cầu khôi phục Previous/history. Xem [release 0.3.3](../releases/0.3.3.md) và [TASKS hiện hành](../../TASKS.md).
+
 ## Kết luận
 
 **Dự án đã có MVP chạy được và bản cài thật, nhưng chưa hoàn thành MVP đầy đủ theo master prompt và chưa đạt production 1.0.0.** Windows Host hiện là **0.3.2**, Android là **0.3.1**; baseline code được rà là commit `4fe5c97`.
