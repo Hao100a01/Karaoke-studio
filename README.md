@@ -1,5 +1,7 @@
 # ATFUTA Karaoke Studio
 
+**0.4.0 preview đang phát triển:** Host Windows/Linux và chế độ chủ phòng Android TV Box; điện thoại dùng APK 0.4.0 để chọn/chèn và điều khiển TV. [Cách dùng và giới hạn](docs/user-guide/MULTIPLATFORM-HOST.md). Các liên kết 0.3.3 bên dưới là bản đã phát hành trước đó, **không có TV Host**.
+
 ## Tải bản 0.3.3 development
 
 - [Windows Portable x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Portable-v0.3.3-x64.exe)

@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["apps/android/player/**/*.ts", "packages/shared/src/playback-driver.ts", "packages/protocol/src/index.ts"]
+}

@@ -64,6 +64,9 @@ export async function verifyNativePlugins({ inspectApk = true, strict = false } 
   if (/^\s+webview_flutter:/m.test(pubspec)) {
     expected.webView = 'Lio/flutter/plugins/webviewflutter/WebViewFlutterPlugin;';
   }
+  if (/^\s+sqflite:/m.test(pubspec)) {
+    expected.sqlite = 'Lcom/tekartik/sqflite/SqflitePlugin;';
+  }
   const metadata = await optionalRead(resolve(android, '.flutter-plugins-dependencies'));
   const registrant = await optionalRead(resolve(android, 'android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java'));
   const result = { checkedAt: new Date().toISOString(),

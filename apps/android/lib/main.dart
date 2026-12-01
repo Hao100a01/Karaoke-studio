@@ -9,6 +9,7 @@ import 'scanner_screen.dart';
 import 'youtube_browser.dart';
 import 'persistent_controls.dart';
 import 'queue_actions.dart';
+import 'host/host_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -195,9 +196,12 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
           Text('ATFUTA', style: Theme.of(context).textTheme.displaySmall),
           Text('Your Music. Your Party. Your Karaoke.', style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 32),
+          FilledButton.icon(autofocus: true, onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const TvHostScreen())),
+            icon: const Icon(Icons.tv), label: const Text('Mở phòng trên TV Box / thiết bị này')),
+          const SizedBox(height: 24),
           Text('Tham gia phòng karaoke', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
-          const Text('Kết nối cùng Wi-Fi với máy tính. Chỉ dùng HTTP trong mạng Wi-Fi tin cậy.'),
+          const Text('Kết nối cùng mạng với máy chủ Windows, Linux hoặc TV Box. Chỉ dùng HTTP trong mạng tin cậy.'),
           const SizedBox(height: 24),
           FilledButton.icon(onPressed: busy ? null : _scan,
             icon: const Icon(Icons.qr_code_scanner), label: const Text('Quét QR trên máy tính')),
@@ -365,7 +369,7 @@ class ProfileScreen extends ConsumerWidget {
       const SizedBox(height: 24),
       ListTile(title: const Text('Máy chủ'), subtitle: Text(connection.baseUrl)),
       ListTile(title: const Text('Quyền'), subtitle: Text(state.currentRole == 'guest' ? 'Khách' : 'Quản trị')),
-      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.3.3 · Bản phát triển chưa nghiệm thu')),
+      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.0 · Bản phát triển chưa nghiệm thu')),
       const SizedBox(height: 24),
       OutlinedButton.icon(onPressed: () => ref.read(remoteProvider.notifier).disconnect(),
         icon: const Icon(Icons.logout), label: const Text('Rời phòng và xóa phiên kết nối')),

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 multiplatform preview — 01/12/2026
+
+- Host Linux x64: AppImage/DEB, CI Ubuntu và kiểm thử Electron native startup/pairing/queue/window.
+- APK thêm chế độ TV Box Host độc lập: HTTP Dart/SQLite, QR/mã một lần, quyền admin ngay sau pairing, hàng chờ/thêm/xóa/chèn và player forward-only. Không cần Termux/PC/API key.
+- Điện thoại nhận transport polling từ health; desktop giữ Socket.IO. Dùng APK 0.4.0 ở cả TV và điện thoại.
+- Player TV dùng chung PlaybackDriver với desktop; screen keep-on, TV launcher/banner, focus Enter và bố cục 720p/1080p. Xuống nền tạm dừng; chưa có background/auto-start.
+- Preview chưa có toàn bộ library/fair/backup/mDNS của desktop và chưa kiểm chứng TV Box vật lý. Xem hướng dẫn đa nền tảng.
+
 ## Sửa GitHub CI — 01/12/2026
 
 - Hoàn thiện optional dependency @emnapi trong lockfile bằng npm 11.19.1; npm ci chạy thành công trên Windows runner.

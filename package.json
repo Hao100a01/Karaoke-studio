@@ -1,6 +1,6 @@
 {
   "name": "atfuta-karaoke-studio",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "private": true,
   "description": "ATFUTA Karaoke Studio — Your Music. Your Party. Your Karaoke.",
   "author": "ATFUTA",
@@ -13,13 +13,14 @@
   "scripts": {
     "protocol:generate": "node scripts/generate-protocol.mjs",
     "protocol:check": "node scripts/generate-protocol.mjs --check",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tv-player.json",
     "test": "vitest run",
     "build": "node scripts/build.mjs",
     "start": "electron .",
     "test:desktop": "node scripts/verify-desktop.mjs",
     "package:win": "node scripts/package-windows.mjs",
     "package:linux": "node scripts/package-linux.mjs",
+    "build:tv-player": "node scripts/build-tv-player.mjs",
     "test:linux-host": "node scripts/verify-linux-host.mjs",
     "guidance:search": "modern-web-guidance search \"accessible form validation\" --skill-version 2026_11_16-268fb9ea"
   },

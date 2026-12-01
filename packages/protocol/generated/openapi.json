@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ATFUTA state protocol (partial API)",
-    "version": "0.3.3"
+    "version": "0.4.0"
   },
   "paths": {
     "/api/v1/state": {

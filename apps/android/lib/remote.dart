@@ -43,11 +43,14 @@ class RemoteController extends Notifier<RemoteState> {
   final _random = Random.secure();
   Dio? _api;
   io.Socket? _socket;
+  Timer? _poll;
+  bool _polling = false;
+  bool _syncing = false;
   bool _disposed = false;
 
   @override
   RemoteState build() {
-    ref.onDispose(() { _disposed = true; _socket?.dispose(); _api?.close(force: true); });
+    ref.onDispose(() { _disposed = true; _poll?.cancel(); _socket?.dispose(); _api?.close(force: true); });
     return const RemoteState();
   }
 
@@ -125,6 +128,24 @@ class RemoteController extends Notifier<RemoteState> {
     _api = _apiFactory('${connection.baseUrl}/api/v1');
     _api!.options.headers['Authorization'] = 'Bearer ${connection.token}';
     state = RemoteState(connection: connection, notice: notice);
+    _poll?.cancel(); _polling = false;
+    unawaited(_configureTransport(connection));
+  }
+
+  Future<void> _configureTransport(SavedConnection connection) async {
+    final api = _api;
+    try {
+      final response = await api!.get<Json>('/health');
+      if (_disposed || !identical(api, _api)) return;
+      if (response.data?['realtime'] == 'polling') {
+        _polling = true;
+        _poll = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (!_syncing) unawaited(sync());
+        });
+        await sync(); return;
+      }
+    } catch (_) { /* Existing desktop hosts continue using Socket.IO. */ }
+    if (_disposed || !identical(api, _api)) return;
     final socket = io.io(connection.baseUrl, io.OptionBuilder()
       .setTransports(['websocket']).disableAutoConnect().enableForceNew()
       .setAuth({'token': connection.token}).enableReconnection()
@@ -153,6 +174,7 @@ class RemoteController extends Notifier<RemoteState> {
   Future<void> sync() async {
     final api = _api;
     if (api == null) return;
+    _syncing = true;
     final connection = state.connection;
     bool isCurrentConnection() => !_disposed && identical(api, _api) &&
       identical(connection, state.connection);
@@ -166,12 +188,12 @@ class RemoteController extends Notifier<RemoteState> {
       final previousVersion = previous.stateVersion;
       if (previousVersion != null &&
           (snapshot.stateVersion == null || snapshot.stateVersion! < previousVersion)) return;
-      state = state.copy(snapshot: snapshot);
+      state = state.copy(snapshot: snapshot, connected: _polling ? true : null);
     } on DioException catch (error) {
-      if (isCurrentConnection()) state = state.copy(error: _message(error));
+      if (isCurrentConnection()) state = state.copy(connected: _polling ? false : null, error: _message(error));
     } catch (_) {
       if (isCurrentConnection()) state = state.copy(error: 'Máy chủ trả dữ liệu không tương thích.');
-    }
+    } finally { _syncing = false; }
   }
 
   Future<Song> video(String videoId) async {
@@ -215,6 +237,7 @@ class RemoteController extends Notifier<RemoteState> {
   }
 
   Future<void> disconnect() async {
+    _poll?.cancel(); _poll = null; _polling = false;
     _socket?.dispose(); _socket = null;
     _api?.close(force: true); _api = null;
     try { await _storage.clear(); } catch (_) { /* Session is still removed from memory. */ }
