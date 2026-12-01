@@ -1,5 +1,11 @@
 # Changelog
 
+## Sửa GitHub CI — 01/12/2026
+
+- Hoàn thiện optional dependency @emnapi trong lockfile bằng npm 11.19.1; npm ci chạy thành công trên Windows runner.
+- Đặt electron-builder `--publish never` khi đóng gói để CI không tự đòi GH_TOKEN; artifact được tải qua upload-artifact.
+- GitHub Actions run 46592231131 tại commit 07f0945: desktop và Android SUCCESS, gồm build và artifact của cả hai nền tảng.
+
 ## Xuất bản GitHub — 01/12/2026
 
 - Đẩy lịch sử source lên nhánh main của Hao100a01/Karaoke-studio và công bố prerelease v0.3.3 với Windows Portable/Setup, Android APK, source ZIP, manifest và SHA256SUMS; cả sáu digest phía GitHub khớp local.

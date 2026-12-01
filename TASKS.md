@@ -1,7 +1,7 @@
 # Checklist công việc hiện tại
 
 - [x] 01/12/2026: xuất bản mã nguồn và prerelease GitHub v0.3.3, kiểm chứng sáu asset bằng SHA-256.
-- [ ] CI-GH-01: đồng bộ dependency lockfile để npm ci trên Windows runner chạy được; acceptance: GitHub Actions desktop hoàn tất thành công. Run đầu `46586082389` FAIL ở npm ci.
+- [x] CI-GH-01 (DONE): đồng bộ lockfile bằng npm 11.19.1, bổ sung dependency @emnapi và tắt implicit publish khi đóng gói Windows. CI run [46592231131](https://github.com/Hao100a01/Karaoke-studio/actions/runs/46592231131) tại `07f0945`: desktop và Android SUCCESS, có artifact Windows/APK.
 
 Rà soát **30/11/2026**, baseline `4fe5c97`; yêu cầu cập nhật **0.3.3** cho cả Host/Android: chỉ phát tiến, bỏ Bài trước và không ghi lịch sử đã phát. Dự án có MVP chạy thật và development artifacts; **chưa đạt production 1.0.0**.
 
