@@ -1,0 +1,50 @@
+{
+  "release": "https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.1",
+  "sourceCommit": "1166d11733b282cdb78caa22ee4e78be665e777f",
+  "prerelease": true,
+  "draft": false,
+  "assets": [
+    {
+      "name": "ATFUTA-Karaoke-Studio-Source-v0.4.1.zip",
+      "bytes": 1879411,
+      "sha256": "b70345f1f0ce49786cef604c8c14c7d00b12dba0c944f2538b4510361340324d",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.1/ATFUTA-Karaoke-Studio-Source-v0.4.1.zip"
+    },
+    {
+      "name": "ATFUTA-Karaoke-TV-Remote-v0.4.1-development.apk",
+      "bytes": 189043912,
+      "sha256": "fba527c76862c3976756d9d445c692755f43c251b8c46c21e5c7c06c6d4afd7a",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.1/ATFUTA-Karaoke-TV-Remote-v0.4.1-development.apk"
+    },
+    {
+      "name": "manifest-v0.4.1.json",
+      "bytes": 470,
+      "sha256": "4c4e5e9f06ed465fbe5e56c9abae38f1d7c18067d4b19287d1f641031a18abdf",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.1/manifest-v0.4.1.json"
+    },
+    {
+      "name": "SHA256SUMS-v0.4.1.txt",
+      "bytes": 307,
+      "sha256": "07888fabbc58ca96e7a78b8ddf47485bd77583a8a11c5e2917526f832cd5e111",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.1/SHA256SUMS-v0.4.1.txt"
+    }
+  ],
+  "ciJobs": [
+    {
+      "name": "linux",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "android",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "physicalAndroid": "NOT_VERIFIED"
+}

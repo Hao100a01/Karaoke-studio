@@ -1,6 +1,7 @@
 # Checklist công việc hiện tại
 
-- [ ] TV-EMPTY-PLAYER-041 (TESTING): không tạo YT.Player khi phòng trống, chặn Video ID sai, kiểm tra YouTube thật và build APK 0.4.1; xác nhận lại trên Android của người dùng.
+- [x] TV-EMPTY-PLAYER-041-SW (DONE): phòng trống không iframe, chặn ID sai, YouTube thật trên Electron tăng tiến độ; APK 0.4.1/analyzer/46 tests/chữ ký/DEX PASS; CI 46662535326 cả ba job SUCCESS. GitHub v0.4.1 công khai, 4 asset/digest khớp.
+- [ ] TV-EMPTY-PLAYER-041-DEVICE (NOT_VERIFIED): xác nhận lỗi mã 2 đã hết trên Android/WebView của người dùng sau khi cài đè 0.4.1 và chọn bài thật.
 
 - [x] PLATFORM-LINUX: cấu hình AppImage/DEB + CI Electron thật/pair/queue; baseline run 46598780318 PASS.
 - [x] PLATFORM-TV-CORE: server Dart/SQLite trong APK, QR/mã/admin, queue/priority/forward player, polling/reconnect client và 46 tests/analyzer đạt local.
