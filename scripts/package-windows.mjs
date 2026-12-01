@@ -10,5 +10,5 @@ try{
   extraPath=`${shim}${delimiter}`;
 }catch{/* A normal Node installation already supplies npm on PATH. */}
 const env={...process.env,PATH:`${extraPath}${process.env.PATH??''}`};
-const child=spawn(process.execPath,['node_modules/electron-builder/cli.js','--win','nsis','portable','--x64'],{stdio:'inherit',env,windowsHide:true});
+const child=spawn(process.execPath,['node_modules/electron-builder/cli.js','--win','nsis','portable','--x64','--publish','never'],{stdio:'inherit',env,windowsHide:true});
 child.on('exit',code=>process.exit(code??1));
