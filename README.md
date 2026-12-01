@@ -4,7 +4,7 @@
 
 - [Windows Portable x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Portable-v0.4.0-x64.exe)
 - [Windows Setup x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Setup-v0.4.0-x64.exe)
-- [Linux AppImage x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-x64.AppImage) · [DEB x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-x64.deb)
+- [Linux AppImage x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-x86_64.AppImage) · [DEB x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-amd64.deb)
 - [APK dùng chung cho Android TV Box và điện thoại](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-TV-Remote-v0.4.0-development.apk)
 - [Source ZIP](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Source-v0.4.0.zip) · [SHA256](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/SHA256SUMS-v0.4.0.txt)
 
