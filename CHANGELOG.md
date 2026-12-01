@@ -1,5 +1,11 @@
 # Changelog
 
+## Android 0.4.1 — 01/12/2026
+
+- Chỉ khởi tạo player TV sau khi có bài hiện tại với Video ID hợp lệ; phòng trống không tải IFrame API hoặc tạo iframe rỗng.
+- Truyền Video ID vào constructor, vô hiệu nút phát rỗng và kiểm tra trạng thái ID trước khi gọi YouTube. Giữ polling hoạt động để nhận bài đầu tiên.
+- Thêm kiểm chứng Electron/YouTube thật cho phòng trống → ID sai → bài mẫu; mã 2 của Android thực cần người dùng xác nhận lại. Desktop giữ 0.4.0.
+
 ## 0.4.0 multiplatform preview — 01/12/2026
 
 - Đã công bố prerelease GitHub v0.4.0 với 8 asset, tag/source ZIP 2882e90; cả 8 size/digest phía GitHub khớp file local. Giữ nguyên release 0.3.3.

@@ -369,7 +369,7 @@ class ProfileScreen extends ConsumerWidget {
       const SizedBox(height: 24),
       ListTile(title: const Text('Máy chủ'), subtitle: Text(connection.baseUrl)),
       ListTile(title: const Text('Quyền'), subtitle: Text(state.currentRole == 'guest' ? 'Khách' : 'Quản trị')),
-      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.0 · Bản phát triển chưa nghiệm thu')),
+      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.1 · Bản phát triển chưa nghiệm thu')),
       const SizedBox(height: 24),
       OutlinedButton.icon(onPressed: () => ref.read(remoteProvider.notifier).disconnect(),
         icon: const Icon(Icons.logout), label: const Text('Rời phòng và xóa phiên kết nối')),

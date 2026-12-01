@@ -102,6 +102,9 @@
   var player;
   var ready = false;
   var busy = false;
+  var apiLoading = false;
+  var apiReady = false;
+  var latest;
   var request = async (path, body) => {
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 7e3);
@@ -119,14 +122,17 @@
     await request("/player/report", { state, videoId: item.videoId, queueItemId: item.id, positionSeconds: Math.max(0, player.getCurrentTime() || 0), durationSeconds: Math.max(0, player.getDuration() || 0), ...error ? { error } : {} }).catch(() => {
     });
   }
+  play.disabled = true;
   play.addEventListener("click", () => {
-    player == null ? void 0 : player.playVideo();
+    if (driver.current) player == null ? void 0 : player.playVideo();
   });
-  window.onYouTubeIframeAPIReady = () => {
-    player = new window.YT.Player("youtube-player", { width: "100%", height: "100%", playerVars: { origin: location.origin, playsinline: 1, controls: 1, autoplay: 0 }, events: {
+  function createPlayer(state) {
+    if (player || !state.current || !apiReady || !/^[A-Za-z0-9_-]{11}$/.test(state.current.videoId)) return;
+    player = new window.YT.Player("youtube-player", { videoId: state.current.videoId, width: "100%", height: "100%", playerVars: { origin: location.origin, playsinline: 1, controls: 1, autoplay: 0 }, events: {
       onReady: () => {
         ready = true;
-        status.textContent = "Ch\u1ECDn b\xE0i b\u1EB1ng \u0111i\u1EC7n tho\u1EA1i. Nh\u1EA5n Ph\xE1t \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u.";
+        if (latest) driver.apply(latest, player);
+        status.textContent = "Tr\xECnh ph\xE1t s\u1EB5n s\xE0ng.";
       },
       onStateChange: (e) => {
         if (!player) return;
@@ -137,6 +143,7 @@
         }
       },
       onError: (e) => {
+        if (!driver.current) return;
         status.textContent = `YouTube kh\xF4ng ph\xE1t \u0111\u01B0\u1EE3c video (m\xE3 ${e.data}). C\xF3 th\u1EC3 ch\u1ECDn B\xE0i ti\u1EBFp theo tr\xEAn \u0111i\u1EC7n tho\u1EA1i.`;
         void report("ERROR", `YouTube ${e.data}`);
       },
@@ -145,11 +152,36 @@
         void report("PAUSED");
       }
     } });
+  }
+  window.onYouTubeIframeAPIReady = () => {
+    apiReady = true;
+    if (latest) createPlayer(latest);
   };
-  async function start() {
-    const r = await fetch("/player/bootstrap");
-    if (!r.ok) throw new Error("Kh\xF4ng kh\u1EDFi t\u1EA1o \u0111\u01B0\u1EE3c player.");
-    token = (await r.json()).token;
+  function ensurePlayer(state) {
+    latest = state;
+    if (!state.current) {
+      play.disabled = true;
+      if (ready && player) driver.apply(state, player);
+      status.textContent = "Ph\xF2ng ch\u01B0a c\xF3 b\xE0i \u0111ang ph\xE1t. Ch\u1ECDn b\xE0i tr\xEAn \u0111i\u1EC7n tho\u1EA1i r\u1ED3i nh\u1EA5n Ph\xE1t.";
+      return;
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(state.current.videoId)) {
+      play.disabled = true;
+      status.textContent = "Video ID kh\xF4ng h\u1EE3p l\u1EC7. H\xE3y x\xF3a b\xE0i n\xE0y v\xE0 ch\u1ECDn l\u1EA1i tr\xEAn \u0111i\u1EC7n tho\u1EA1i.";
+      return;
+    }
+    play.disabled = !ready;
+    if (apiReady) {
+      createPlayer(state);
+      if (ready && player) {
+        play.disabled = false;
+        driver.apply(state, player);
+      }
+      return;
+    }
+    if (apiLoading) return;
+    apiLoading = true;
+    status.textContent = "\u0110ang t\u1EA3i tr\xECnh ph\xE1t YouTube\u2026";
     const script = document.createElement("script");
     script.src = "https://www.youtube.com/iframe_api";
     script.onerror = () => {
@@ -157,21 +189,28 @@
     };
     document.head.append(script);
     setTimeout(() => {
-      if (!ready) status.textContent = "YouTube ch\u01B0a s\u1EB5n s\xE0ng. Ki\u1EC3m tra Internet v\xE0 Android System WebView.";
+      if (!ready && (latest == null ? void 0 : latest.current)) status.textContent = "YouTube ch\u01B0a s\u1EB5n s\xE0ng. Ki\u1EC3m tra Internet v\xE0 Android System WebView.";
     }, 2e4);
-    setInterval(async () => {
-      if (!ready || !player || busy) return;
+  }
+  async function start() {
+    const r = await fetch("/player/bootstrap");
+    if (!r.ok) throw new Error("Kh\xF4ng kh\u1EDFi t\u1EA1o \u0111\u01B0\u1EE3c player.");
+    token = (await r.json()).token;
+    const sync = async () => {
+      if (busy) return;
       busy = true;
       try {
         const state = await request("/state");
-        driver.apply(state.player, player);
+        ensurePlayer(state.player);
         if (driver.canReportProgress) await report("PLAYING");
       } catch {
         status.textContent = "M\u1EA5t k\u1EBFt n\u1ED1i v\u1EDBi TV Host. \u0110ang th\u1EED l\u1EA1i\u2026";
       } finally {
         busy = false;
       }
-    }, 1e3);
+    };
+    await sync();
+    setInterval(() => void sync(), 1e3);
   }
   void start().catch((e) => {
     status.textContent = e.message;

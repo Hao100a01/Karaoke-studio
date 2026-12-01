@@ -102,9 +102,9 @@ class HostRoom {
   }
   Json _dispatch(String method, String path, String token, Json body) {
     if (method == 'GET' && path == '/health') return {'status': 'ok', 'service': 'atfuta-karaoke-host',
-      'version': '0.4.0', 'schemaVersion': 1, 'instanceId': instanceId,
+      'version': '0.4.1', 'schemaVersion': 1, 'instanceId': instanceId,
       'realtime': 'polling', 'pairingRequired': true, 'pairingTokenTtlSeconds': 120};
-    if (method == 'GET' && path == '/server/info') return {'name': 'ATFUTA TV Box', 'version': '0.4.0', 'pairingRequired': true};
+    if (method == 'GET' && path == '/server/info') return {'name': 'ATFUTA TV Box', 'version': '0.4.1', 'pairingRequired': true};
     if (method == 'POST' && path == '/auth/pair') return _pair(body);
     final actor = _actor(token);
     if (method == 'POST' && path == '/auth/pairing') {

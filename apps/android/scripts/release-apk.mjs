@@ -19,7 +19,7 @@ if(sha256!==inspection.sha256)throw new Error('APK inspection is stale.');
 const log=await readFile(join(reports,'build-apk.log'),'utf8');
 const passed=/\+(\d+): All tests passed!/.exec(log);
 if(!passed||!log.includes('No issues found!'))throw new Error('Missing passing analyzer/tests evidence.');
-const artifact=`ATFUTA-Karaoke-Remote-v${version}-development.apk`;
+const artifact=`ATFUTA-Karaoke-TV-Remote-v${version}-development.apk`;
 await mkdir(join(root,'releases'),{recursive:true});
 await copyFile(build.apk,join(root,'releases',artifact));
 const evidence=join(root,`docs/testing/evidence/${version}-android`);
