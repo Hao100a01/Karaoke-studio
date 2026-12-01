@@ -44,13 +44,14 @@ class RemoteController extends Notifier<RemoteState> {
   Dio? _api;
   io.Socket? _socket;
   Timer? _poll;
+  Timer? _transportRetry;
   bool _polling = false;
   bool _syncing = false;
   bool _disposed = false;
 
   @override
   RemoteState build() {
-    ref.onDispose(() { _disposed = true; _poll?.cancel(); _socket?.dispose(); _api?.close(force: true); });
+    ref.onDispose(() { _disposed = true; _poll?.cancel(); _transportRetry?.cancel(); _socket?.dispose(); _api?.close(force: true); });
     return const RemoteState();
   }
 
@@ -124,6 +125,8 @@ class RemoteController extends Notifier<RemoteState> {
   @protected
   void activateConnection(SavedConnection connection, {String? notice}) {
     _socket?.dispose();
+    _socket = null;
+    _transportRetry?.cancel();
     _api?.close(force: true);
     _api = _apiFactory('${connection.baseUrl}/api/v1');
     _api!.options.headers['Authorization'] = 'Bearer ${connection.token}';
@@ -144,7 +147,13 @@ class RemoteController extends Notifier<RemoteState> {
         });
         await sync(); return;
       }
-    } catch (_) { /* Existing desktop hosts continue using Socket.IO. */ }
+    } catch (_) {
+      if (!_disposed && identical(api, _api)) {
+        state = state.copy(connected: false, error: 'Chưa liên lạc được máy chủ. Đang thử kết nối lại…');
+        _transportRetry = Timer(const Duration(seconds: 2), () => unawaited(_configureTransport(connection)));
+      }
+      return;
+    }
     if (_disposed || !identical(api, _api)) return;
     final socket = io.io(connection.baseUrl, io.OptionBuilder()
       .setTransports(['websocket']).disableAutoConnect().enableForceNew()
@@ -237,6 +246,7 @@ class RemoteController extends Notifier<RemoteState> {
   }
 
   Future<void> disconnect() async {
+    _transportRetry?.cancel(); _transportRetry = null;
     _poll?.cancel(); _poll = null; _polling = false;
     _socket?.dispose(); _socket = null;
     _api?.close(force: true); _api = null;

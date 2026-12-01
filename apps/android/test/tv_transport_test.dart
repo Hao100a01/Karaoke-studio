@@ -32,6 +32,24 @@ class TvRemote extends RemoteController {
 }
 
 void main() {
+  test('restoring while TV is offline redetects polling transport when TV returns', () async {
+    final room = HostRoom(MemoryHostStore()); await room.open(); addTearDown(room.close);
+    final pairing = await room.handle('POST', '/auth/pairing', room.hostToken, {});
+    final paired = await room.handle('POST', '/auth/pair', '', {'pairingToken': pairing['joinCode'], 'name': 'Phone'});
+    final adapter = RoomAdapter(room)..offline = true;
+    final controller = TvRemote(adapter);
+    final container = ProviderContainer(overrides: [remoteProvider.overrideWith(() => controller)]);
+    addTearDown(container.dispose); container.read(remoteProvider);
+    final connected = Completer<void>();
+    container.listen(remoteProvider, (_, state) { if (state.connected && !connected.isCompleted) connected.complete(); });
+    controller.connect(SavedConnection('http://192.168.1.2:3210', paired['token'] as String, 'Phone', paired['device']['id'] as String, 'admin'));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(container.read(remoteProvider).connected, isFalse);
+    adapter.offline = false;
+    await connected.future.timeout(const Duration(seconds: 4));
+    expect(container.read(remoteProvider).canControl, isTrue);
+    await controller.disconnect();
+  });
   test('phone selects polling TV transport, controls/inserts, reconnects and cancels timer on leave', () async {
     final room = HostRoom(MemoryHostStore()); await room.open(); addTearDown(room.close);
     final pairing = await room.handle('POST', '/auth/pairing', room.hostToken, {});
