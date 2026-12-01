@@ -1,5 +1,7 @@
 # Tiến độ và bằng chứng
 
+**01/12/2026 — GitHub: DONE.** Mã nguồn đã đẩy lên `Hao100a01/Karaoke-studio`, nhánh `main`; prerelease `v0.3.3` công khai tại https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.3.3. Sáu asset (Portable, Setup, APK, source ZIP, manifest, SHA256SUMS) đã đối chiếu size và SHA-256 phía GitHub. Snapshot source release: `6e3e5085556c010b4fdd3604613ec50cf07eb73c`. CI desktop run `46586082389` FAIL tại npm ci: lockfile thiếu @emnapi/core, runtime 1.11.3 và wasi-threads 1.2.3; chưa sửa trong milestone xuất bản. Kết quả build/test local trước đó không thay thế CI. Bản này vẫn là development.
+
 **0.3.3 — yêu cầu mới:** bỏ Bài trước và lịch sử bài đã phát, chỉ phát tiến theo queue. Đã đạt root 42 tests/Android 29 tests và analyzer; Host đóng gói kiểm tra retired API/history UI và playback PASS. [Bản phát hành](docs/releases/0.3.3.md). AUD-02 không còn trong phạm vi, còn 4 finding audit mở. Các phần audit/phiên bản phía dưới giữ kết quả lịch sử.
 
 ## Kết luận audit hiện tại — 30/11/2026

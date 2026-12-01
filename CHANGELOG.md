@@ -1,5 +1,11 @@
 # Changelog
 
+## Xuất bản GitHub — 01/12/2026
+
+- Đẩy lịch sử source lên nhánh main của Hao100a01/Karaoke-studio và công bố prerelease v0.3.3 với Windows Portable/Setup, Android APK, source ZIP, manifest và SHA256SUMS; cả sáu digest phía GitHub khớp local.
+- Thêm script kiểm tra dữ liệu nhạy cảm, xác minh binary và đóng gói tracked source. README có liên kết tải trực tiếp.
+- CI desktop lần đầu thất bại ở npm ci do lockfile thiếu dependency @emnapi; ghi nhận CI-GH-01, không coi CI đã đạt.
+
 ## 0.3.3 development — 30/11/2026
 
 - Bỏ Bài trước khỏi Android và Host; chỉ chuyển tiến theo queue. Không ghi playback history qua Next/ENDED/play-now.

@@ -1,5 +1,8 @@
 # Checklist công việc hiện tại
 
+- [x] 01/12/2026: xuất bản mã nguồn và prerelease GitHub v0.3.3, kiểm chứng sáu asset bằng SHA-256.
+- [ ] CI-GH-01: đồng bộ dependency lockfile để npm ci trên Windows runner chạy được; acceptance: GitHub Actions desktop hoàn tất thành công. Run đầu `46586082389` FAIL ở npm ci.
+
 Rà soát **30/11/2026**, baseline `4fe5c97`; yêu cầu cập nhật **0.3.3** cho cả Host/Android: chỉ phát tiến, bỏ Bài trước và không ghi lịch sử đã phát. Dự án có MVP chạy thật và development artifacts; **chưa đạt production 1.0.0**.
 
 [Audit code/UI và checklist 48 hạng mục](docs/testing/PROJECT-AUDIT-2026-11-30.md) · [Nghiệm thu 1.0](docs/testing/ACCEPTANCE.md) · [Bằng chứng mới](docs/testing/evidence/audit-2026-11-30/) · [TASKS trước audit](docs/testing/evidence/audit-2026-11-30/tasks-before-audit.md).
