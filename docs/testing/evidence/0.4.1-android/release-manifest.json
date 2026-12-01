@@ -1,0 +1,15 @@
+{
+  "version": "0.4.1",
+  "hostCompatibility": "0.4.0",
+  "sourceCommit": "7c11454d9a5ba1b311652fa639174ae5b1ab3c36",
+  "ciRun": "https://github.com/Hao100a01/Karaoke-studio/actions/runs/46662535326",
+  "development": true,
+  "physicalAndroid": "NOT_VERIFIED",
+  "artifacts": [
+    {
+      "name": "ATFUTA-Karaoke-TV-Remote-v0.4.1-development.apk",
+      "bytes": 189043912,
+      "sha256": "fba527c76862c3976756d9d445c692755f43c251b8c46c21e5c7c06c6d4afd7a"
+    }
+  ]
+}

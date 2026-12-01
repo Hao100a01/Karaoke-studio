@@ -1,0 +1,23 @@
+{
+  "version": "0.4.1",
+  "versionCode": 7,
+  "channel": "development",
+  "hostCompatibility": "0.4.0",
+  "createdAt": "2026-12-01T14:01:03.750Z",
+  "artifact": "ATFUTA-Karaoke-TV-Remote-v0.4.1-development.apk",
+  "bytes": 189043912,
+  "sha256": "fba527c76862c3976756d9d445c692755f43c251b8c46c21e5c7c06c6d4afd7a",
+  "analyzer": "PASS",
+  "flutterTests": 46,
+  "nativePlugins": {
+    "registrant": true,
+    "camera": true,
+    "secureStorage": true,
+    "webView": true,
+    "sqlite": true,
+    "mainActivity": true,
+    "nativeMuteBridge": true
+  },
+  "signingMode": "Android Debug",
+  "deviceExecution": "NOT_VERIFIED"
+}

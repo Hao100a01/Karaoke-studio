@@ -1,5 +1,7 @@
 # ATFUTA Karaoke Studio
 
+**Bản vá Android TV 0.4.1:** sửa khởi tạo player khi phòng trống (người dùng báo YouTube mã 2 ngay lúc mở chủ phòng). [APK/bản vá](https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.1) · [Bằng chứng và giới hạn](docs/releases/0.4.1-android.md). Cập nhật thiết bị làm chủ phòng; điện thoại và desktop 0.4.0 vẫn tương thích. Phần tải 0.4.0 bên dưới dành cho các nền tảng còn lại.
+
 ## Tải bản 0.4.0 multiplatform preview
 
 - [Windows Portable x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Portable-v0.4.0-x64.exe)

@@ -1,0 +1,11 @@
+{
+  "baseline": true,
+  "idle": {
+    "status": "Chọn bài bằng điện thoại. Nhấn Phát để bắt đầu.",
+    "iframes": 1,
+    "reports": []
+  },
+  "selectedStatus": "Chọn bài bằng điện thoại. Nhấn Phát để bắt đầu.",
+  "reports": [],
+  "physicalAndroid": "NOT_VERIFIED"
+}

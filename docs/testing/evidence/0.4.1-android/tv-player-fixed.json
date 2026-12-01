@@ -1,0 +1,103 @@
+{
+  "baseline": false,
+  "idle": {
+    "status": "Phòng chưa có bài đang phát. Chọn bài trên điện thoại rồi nhấn Phát.",
+    "iframes": 0,
+    "reports": []
+  },
+  "selectedStatus": "PLAYING",
+  "reports": [
+    {
+      "state": "LOADING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 0,
+      "durationSeconds": 0
+    },
+    {
+      "state": "BUFFERING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 0,
+      "durationSeconds": 0
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 0.02043502098083496,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 0.3694339313354492,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 1.362875030517578,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 2.375257942779541,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 3.373426009536743,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 4.36967201335144,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 5.367865133514404,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 6.379132003814697,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 7.373018152587891,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 8.361589948501587,
+      "durationSeconds": 1343.661
+    },
+    {
+      "state": "PLAYING",
+      "videoId": "M7lc1UVf-VE",
+      "queueItemId": "00000000-0000-4000-8000-000000000001",
+      "positionSeconds": 9.37811102861023,
+      "durationSeconds": 1343.661
+    }
+  ],
+  "physicalAndroid": "NOT_VERIFIED"
+}
