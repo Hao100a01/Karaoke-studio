@@ -3,7 +3,7 @@
 - [x] PLATFORM-LINUX: cấu hình AppImage/DEB + CI Electron thật/pair/queue; baseline run 46598780318 PASS.
 - [x] PLATFORM-TV-CORE: server Dart/SQLite trong APK, QR/mã/admin, queue/priority/forward player, polling/reconnect client và 46 tests/analyzer đạt local.
 - [x] PLATFORM-040-BUILD (DONE): APK/chữ ký/DEX SQLite và CI Windows/Linux/Android snapshot b18b044, run 46604397763 SUCCESS; 5 binary có manifest SHA-256.
-- [ ] PLATFORM-040-PUBLISH (IN_PROGRESS): công bố 8 asset của prerelease GitHub v0.4.0 và đối chiếu digest phía GitHub.
+- [x] PLATFORM-040-PUBLISH (DONE): prerelease GitHub v0.4.0 công khai, đủ 8 asset; size/SHA-256 phía GitHub khớp local, tag/source ZIP tại 2882e90. Bằng chứng: docs/testing/evidence/0.4.0/github-release.json.
 - [ ] PLATFORM-HARDWARE (NOT_VERIFIED): Android TV Box 10+, remote/WebView/YouTube/HDMI/âm thanh/reconnect/mất điện; Linux playback/HDMI/Wayland thật.
 
 - [x] 01/12/2026: xuất bản mã nguồn và prerelease GitHub v0.3.3, kiểm chứng sáu asset bằng SHA-256.

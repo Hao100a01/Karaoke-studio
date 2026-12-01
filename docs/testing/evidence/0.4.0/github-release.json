@@ -1,0 +1,59 @@
+{
+  "release": "https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.0",
+  "tag": "v0.4.0",
+  "sourceCommit": "2882e9079011b74d647e765a1104e93bd116b10b",
+  "publishedAt": "2026-12-01T08:20:41Z",
+  "prerelease": true,
+  "ciRun": "https://github.com/Hao100a01/Karaoke-studio/actions/runs/46604397763",
+  "assets": [
+    {
+      "name": "ATFUTA-Karaoke-Studio-Portable-v0.4.0-x64.exe",
+      "bytes": 113677775,
+      "sha256": "c308f61612fbe6fc63303e14fe6219ac724d941c573938425710ee7caab08d67",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Portable-v0.4.0-x64.exe"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Setup-v0.4.0-x64.exe",
+      "bytes": 126176342,
+      "sha256": "d48228e64cb0bc36c4b0d5b871afcac5c6dcd59ff705ce9b522164414681d010",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Setup-v0.4.0-x64.exe"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Source-v0.4.0.zip",
+      "bytes": 1352378,
+      "sha256": "1b6c90b9fed6dfd0fb93f2bc45ce284ca682d72f35a600c9b1223d335922a9ec",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Source-v0.4.0.zip"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-v0.4.0-amd64.deb",
+      "bytes": 105821348,
+      "sha256": "cf30629c19e90a02333ab87ebce954c90652c5803d85901ef8d0e8805b80ba79",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-amd64.deb"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-v0.4.0-x86_64.AppImage",
+      "bytes": 133042422,
+      "sha256": "1492c530e3f8e3228f30cd36c59b52317c3f5d0ca13503e02b43040d44a11af2",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-x86_64.AppImage"
+    },
+    {
+      "name": "ATFUTA-Karaoke-TV-Remote-v0.4.0-development.apk",
+      "bytes": 224178712,
+      "sha256": "a82ad6001179219ba044fac656f70e3e99016d48516434b5c5b22622503dbb1d",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-TV-Remote-v0.4.0-development.apk"
+    },
+    {
+      "name": "manifest-v0.4.0.json",
+      "bytes": 1958,
+      "sha256": "13f3fddea8566900eb4bcbed6c29e3d120877d70f90104c8b2ff86d1c114a4a5",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/manifest-v0.4.0.json"
+    },
+    {
+      "name": "SHA256SUMS-v0.4.0.txt",
+      "bytes": 744,
+      "sha256": "2548924b8a21ad6747121795c552e07ab9fbe38498a8e564c13414cb1e1e4b54",
+      "url": "https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/SHA256SUMS-v0.4.0.txt"
+    }
+  ],
+  "physicalTvPlayback": "NOT_VERIFIED"
+}

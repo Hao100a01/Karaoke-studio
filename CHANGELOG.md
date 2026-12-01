@@ -2,6 +2,8 @@
 
 ## 0.4.0 multiplatform preview — 01/12/2026
 
+- Đã công bố prerelease GitHub v0.4.0 với 8 asset, tag/source ZIP 2882e90; cả 8 size/digest phía GitHub khớp file local. Giữ nguyên release 0.3.3.
+
 - CI cuối 46604397763 tại b18b044: Windows/Linux/Android SUCCESS. Root 42 tests, Flutter 46 tests/analyzer/build/chữ ký/native SQLite PASS; artifact provenance ghi trong manifest. APK có Wi-Fi tùy chọn cho Ethernet-only TV và tự dò lại transport nếu TV offline khi mở điện thoại.
 
 - Host Linux x64: AppImage/DEB, CI Ubuntu và kiểm thử Electron native startup/pairing/queue/window.
