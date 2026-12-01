@@ -21,6 +21,29 @@ jobs:
         with:
           name: windows-development-build
           path: releases/*.exe
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run protocol:check
+      - run: npm test
+      - run: npm run build
+      - run: npm run package:linux
+      - run: xvfb-run --auto-servernum npm run test:linux-host
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: linux-development-build
+          path: |
+            releases/*.AppImage
+            releases/*.deb
+            artifacts/linux-host.*
   android:
     runs-on: ubuntu-latest
     steps:

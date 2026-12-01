@@ -19,6 +19,8 @@
     "start": "electron .",
     "test:desktop": "node scripts/verify-desktop.mjs",
     "package:win": "node scripts/package-windows.mjs",
+    "package:linux": "node scripts/package-linux.mjs",
+    "test:linux-host": "node scripts/verify-linux-host.mjs",
     "guidance:search": "modern-web-guidance search \"accessible form validation\" --skill-version 2026_11_16-268fb9ea"
   },
   "dependencies": {
@@ -63,6 +65,13 @@
       "dist/**/*",
       "package.json"
     ],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "AudioVideo",
+      "executableName": "atfuta-karaoke-studio",
+      "artifactName": "ATFUTA-Karaoke-Studio-v${version}-${arch}.${ext}",
+      "maintainer": "ATFUTA"
+    },
     "win": {
       "target": [
         "nsis",

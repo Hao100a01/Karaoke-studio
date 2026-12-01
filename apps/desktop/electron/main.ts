@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen, session, dialog } from 'electron';
 import { Bonjour } from 'bonjour-service';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync, readdirSync, appendFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, appendFileSync, statSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { networkInterfaces } from 'node:os';
 import { createServer } from '../../../packages/backend/src/index';
@@ -36,6 +36,7 @@ function createWindow(role: 'control' | 'display') {
 
 void app.whenReady().then(async () => {
   const dataDir = process.env.ATFUTA_DATA_DIR ?? app.getPath('userData');
+  mkdirSync(dataDir,{recursive:true});
   const diagnosticsPath = join(dataDir, 'playback-diagnostics.jsonl');
   const server = await createServer({ databasePath: join(dataDir, 'atfuta.sqlite'), hostToken,version:app.getVersion() });
   const assets = new Map<string, { body: Buffer; mime: string }>();
