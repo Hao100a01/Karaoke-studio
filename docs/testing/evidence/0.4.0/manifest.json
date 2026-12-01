@@ -1,0 +1,47 @@
+{
+  "version": "0.4.0",
+  "sourceCommit": "b18b04462cb6d87463a719af493480194a63131a",
+  "ciRun": "https://github.com/Hao100a01/Karaoke-studio/actions/runs/46604397763",
+  "desktopArtifactRun": "https://github.com/Hao100a01/Karaoke-studio/actions/runs/46602168284",
+  "provenanceNote": "Desktop binaries precede Android-only Wi-Fi/reconnect changes; desktop source is identical.",
+  "createdAt": "2026-12-01T08:15:00.391Z",
+  "development": true,
+  "physicalTvPlayback": "NOT_VERIFIED",
+  "artifacts": [
+    {
+      "name": "ATFUTA-Karaoke-Studio-Portable-v0.4.0-x64.exe",
+      "bytes": 113677775,
+      "sha256": "c308f61612fbe6fc63303e14fe6219ac724d941c573938425710ee7caab08d67",
+      "sourceCommit": "12a431c3c61df4d326fa83b74a959452a21dc74b",
+      "build": "GitHub Actions 46602168284"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-Setup-v0.4.0-x64.exe",
+      "bytes": 126176342,
+      "sha256": "d48228e64cb0bc36c4b0d5b871afcac5c6dcd59ff705ce9b522164414681d010",
+      "sourceCommit": "12a431c3c61df4d326fa83b74a959452a21dc74b",
+      "build": "GitHub Actions 46602168284"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-v0.4.0-amd64.deb",
+      "bytes": 105821348,
+      "sha256": "cf30629c19e90a02333ab87ebce954c90652c5803d85901ef8d0e8805b80ba79",
+      "sourceCommit": "12a431c3c61df4d326fa83b74a959452a21dc74b",
+      "build": "GitHub Actions 46602168284"
+    },
+    {
+      "name": "ATFUTA-Karaoke-Studio-v0.4.0-x86_64.AppImage",
+      "bytes": 133042422,
+      "sha256": "1492c530e3f8e3228f30cd36c59b52317c3f5d0ca13503e02b43040d44a11af2",
+      "sourceCommit": "12a431c3c61df4d326fa83b74a959452a21dc74b",
+      "build": "GitHub Actions 46602168284"
+    },
+    {
+      "name": "ATFUTA-Karaoke-TV-Remote-v0.4.0-development.apk",
+      "bytes": 224178712,
+      "sha256": "a82ad6001179219ba044fac656f70e3e99016d48516434b5c5b22622503dbb1d",
+      "sourceCommit": "b18b04462cb6d87463a719af493480194a63131a",
+      "build": "local"
+    }
+  ]
+}

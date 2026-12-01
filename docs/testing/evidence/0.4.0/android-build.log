@@ -1,0 +1,63 @@
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.1 (1.12.0 available)
+  qr 3.0.3 (4.0.1 available)
+  test_api 0.7.14 (0.7.15 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing android...                                            
+No issues found! (ran in 7.7s)
+00:00 +0: loading D:/karaoke atfuta/apps/android/test/connection_test.dart
+00:00 +0: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +1: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +2: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +3: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +4: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +5: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +6: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +7: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +8: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +9: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:00 +10: D:/karaoke atfuta/apps/android/test/connection_test.dart: empty pairing form keeps field-specific errors visible
+00:01 +11: D:/karaoke atfuta/apps/android/test/host_server_test.dart: real TCP health/pairing/queue/priority/control and state match remote wire models
+00:01 +12: D:/karaoke atfuta/apps/android/test/host_server_test.dart: foreign origin and DNS rebinding host cannot access bootstrap credentials
+00:01 +13: D:/karaoke atfuta/apps/android/test/host_server_test.dart: invalid JSON is rejected and server accepts the next connection
+00:01 +14: D:/karaoke atfuta/apps/android/test/host_server_test.dart: oversized requests are bounded
+00:01 +15: D:/karaoke atfuta/apps/android/test/models_test.dart: explicit direct add resolves raw ID or video URL without Data API
+00:01 +16: D:/karaoke atfuta/apps/android/test/models_test.dart: Android shares accept YouTube video links and reject hostile hosts
+00:01 +17: D:/karaoke atfuta/apps/android/test/models_test.dart: untrusted pairing input accepts private IPv4 and retains port
+00:01 +18: D:/karaoke atfuta/apps/android/test/models_test.dart: untrusted pairing input manual IPv4 defaults to Host port and normalizes health links
+00:01 +19: D:/karaoke atfuta/apps/android/test/models_test.dart: untrusted pairing input short room codes tolerate copied whitespace without changing long tokens
+00:01 +20: D:/karaoke atfuta/apps/android/test/models_test.dart: untrusted pairing input rejects public hosts, credentials, paths and malformed payloads
+00:01 +21: D:/karaoke atfuta/apps/android/test/models_test.dart: queue identity remains distinct when the same video is selected twice
+00:01 +22: D:/karaoke atfuta/apps/android/test/models_test.dart: generated protocol rejects unsupported player states
+00:02 +23: D:/karaoke atfuta/apps/android/test/pairing_test.dart: successful pair survives missing secure-storage plugin with memory-only session
+00:02 +24: D:/karaoke atfuta/apps/android/test/pairing_test.dart: malformed pair response is classified separately from storage failure
+00:02 +25: D:/karaoke atfuta/apps/android/test/pairing_test.dart: used pairing code retains actionable safe server code
+00:02 +26: D:/karaoke atfuta/apps/android/test/pairing_test.dart: health check verifies public ATFUTA service at the normalized default port
+00:02 +27: D:/karaoke atfuta/apps/android/test/permissions_test.dart: control permission follows current server device snapshot, never saved role
+00:03 +28: D:/karaoke atfuta/apps/android/test/remote_layout_test.dart: (setUpAll)
+00:03 +28: D:/karaoke atfuta/apps/android/test/remote_layout_test.dart: controls stay above four-tab navigation across screens and insert uses selected queue identity
+00:04 +29: D:/karaoke atfuta/apps/android/test/remote_layout_test.dart: controls stay above four-tab navigation across screens and insert uses selected queue identity
+00:04 +30: D:/karaoke atfuta/apps/android/test/remote_layout_test.dart: controls stay above four-tab navigation across screens and insert uses selected queue identity
+00:05 +31: D:/karaoke atfuta/apps/android/test/remote_layout_test.dart: landscape with large text has no overflow and guest controls are disabled
+00:05 +32: D:/karaoke atfuta/apps/android/test/sync_order_test.dart: insert next sends selected queue ID with revision, then synchronizes host state
+00:05 +33: D:/karaoke atfuta/apps/android/test/sync_order_test.dart: guest cannot send priority requests even with a saved role
+00:05 +34: D:/karaoke atfuta/apps/android/test/sync_order_test.dart: late HTTP state cannot restore old queue or regrant a revoked role
+00:05 +35: D:/karaoke atfuta/apps/android/test/sync_order_test.dart: pending state from a disposed controller cannot mutate a replacement connection
+00:06 +36: D:/karaoke atfuta/apps/android/test/tv_layout_test.dart: (setUpAll)
+00:06 +36: D:/karaoke atfuta/apps/android/test/tv_layout_test.dart: TV pairing panel fits 720p/1080p and remote focus activates labelled controls
+00:07 +37: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: restoring while TV is offline redetects polling transport when TV returns
+00:08 +38: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: restoring while TV is offline redetects polling transport when TV returns
+00:08 +39: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: restoring while TV is offline redetects polling transport when TV returns
+00:08 +40: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: restoring while TV is offline redetects polling transport when TV returns
+00:08 +41: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: restoring while TV is offline redetects polling transport when TV returns
+00:08 +42: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: restoring while TV is offline redetects polling transport when TV returns
+00:08 +43: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: phone selects polling TV transport, controls/inserts, reconnects and cancels timer on leave
+00:08 +44: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: phone selects polling TV transport, controls/inserts, reconnects and cancels timer on leave
+00:08 +45: D:/karaoke atfuta/apps/android/test/tv_transport_test.dart: phone selects polling TV transport, controls/inserts, reconnects and cancels timer on leave
+00:10 +46: All tests passed!
+Running Gradle task 'assembleDebug'...                             21.0s
+√ Built build\app\outputs\flutter-apk\app-debug.apk

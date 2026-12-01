@@ -46,6 +46,6 @@ Chỉ dùng LAN tin cậy vì HTTP không mã hóa token khi truyền. Không m�
 
 Linux baseline commit `13ecade`: [CI 46598780318](https://github.com/Hao100a01/Karaoke-studio/actions/runs/46598780318), cả ba job PASS, có AppImage/DEB, Electron thật khởi động, pairing/queue/Next và tạo cửa sổ phát riêng. Smoke này **không xác nhận phát YouTube/âm thanh trên Linux**.
 
-Android: 45 test gồm lõi Host, TCP thật trên Dart VM, wire model, polling điện thoại, single-use/expiry/blocking, transaction failure, stale report, forward-only và UI fixture 720p/1080p/Enter. Các test SQLite dùng adapter bộ nhớ để kiểm tra rollback; native SQLite được kiểm registrant/DEX khi build APK, chưa thay thế kiểm tra lưu/khôi phục trên TV Box thật.
+Android: 46 test gồm lõi Host, TCP thật trên Dart VM, wire model, polling/reconnect điện thoại, single-use/expiry/blocking, transaction failure, stale report, forward-only và UI fixture 720p/1080p/Enter. Các test SQLite dùng adapter bộ nhớ để kiểm tra rollback; native SQLite được kiểm registrant/DEX khi build APK, chưa thay thế kiểm tra lưu/khôi phục trên TV Box thật.
 
 Trước nghiệm thu: TV Box Android 10/11/12+, armv7/arm64, WebView thực, remote D-pad/Back, YouTube IFrame, tiếng/HDMI, reconnect Wi-Fi/Ethernet, 2–10 điện thoại, restart và mất điện. Trạng thái vật lý: **NOT_VERIFIED**.

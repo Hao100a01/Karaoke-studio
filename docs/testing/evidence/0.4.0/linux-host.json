@@ -1,0 +1,10 @@
+{
+  "platform": "linux",
+  "checks": [
+    "native Linux Electron/backend/SQLite startup",
+    "pairing code grants controls",
+    "queue mutation and forward playback command",
+    "separate native playback window created (YouTube playback not asserted)"
+  ],
+  "physicalPlayback": "NOT_VERIFIED"
+}

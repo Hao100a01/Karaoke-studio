@@ -1,21 +1,20 @@
 # ATFUTA Karaoke Studio
 
-**0.4.0 preview đang phát triển:** Host Windows/Linux và chế độ chủ phòng Android TV Box; điện thoại dùng APK 0.4.0 để chọn/chèn và điều khiển TV. [Cách dùng và giới hạn](docs/user-guide/MULTIPLATFORM-HOST.md). Các liên kết 0.3.3 bên dưới là bản đã phát hành trước đó, **không có TV Host**.
+## Tải bản 0.4.0 multiplatform preview
 
-## Tải bản 0.3.3 development
+- [Windows Portable x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Portable-v0.4.0-x64.exe)
+- [Windows Setup x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Setup-v0.4.0-x64.exe)
+- [Linux AppImage x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-x64.AppImage) · [DEB x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-v0.4.0-x64.deb)
+- [APK dùng chung cho Android TV Box và điện thoại](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-TV-Remote-v0.4.0-development.apk)
+- [Source ZIP](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/ATFUTA-Karaoke-Studio-Source-v0.4.0.zip) · [SHA256](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.0/SHA256SUMS-v0.4.0.txt)
 
-- [Windows Portable x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Portable-v0.3.3-x64.exe)
-- [Windows Setup x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Setup-v0.3.3-x64.exe)
-- [Android APK](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Remote-v0.3.3-development.apk)
-- [Source ZIP](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Source-v0.3.3.zip) · [SHA256](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/SHA256SUMS-v0.3.3.txt)
+Cài APK 0.4.0 lên cả TV Box và điện thoại. Trên TV chọn **Mở phòng trên TV Box / thiết bị này**, điện thoại quét QR/nhập mã để chọn và chèn bài. [Cách dùng và giới hạn](docs/user-guide/MULTIPLATFORM-HOST.md) · [Release notes](docs/releases/0.4.0.md). Đây là preview, Windows chưa ký production, APK Android Debug, TV Box vật lý chưa nghiệm thu.
 
-Cập nhật cả Host và APK 0.3.3. Đây là bản phát triển; Windows chưa ký production và APK ký Android Debug. Xem [release notes](docs/releases/0.3.3.md).
-
-**Hiện tại 0.3.3:** bỏ Bài trước và lịch sử đã phát, chỉ phát tiến theo hàng chờ. [Cập nhật Windows + Android](docs/releases/0.3.3.md). Audit còn 4 vấn đề mở; AUD-02 đã loại khỏi phạm vi theo yêu cầu. Xem [audit baseline](docs/testing/PROJECT-AUDIT-2026-11-30.md) và [công việc ưu tiên](TASKS.md).
+**Bản 0.3.3 trước đây:** [Release](https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.3.3), chưa có chế độ TV Host. Bản 0.4.0 vẫn chỉ phát tiến, không có Bài trước/lịch sử. Audit desktop còn 4 vấn đề mở; xem [công việc ưu tiên](TASKS.md).
 
 **Your Music. Your Party. Your Karaoke.**
 
-Hệ thống karaoke Windows Host và Android Remote **0.3.3** qua LAN, giao diện tiếng Việt. Tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Điện thoại vào bằng QR/mã có quyền điều khiển và chèn ngay. Chỉ phát tiến theo hàng chờ, không có Bài trước/lịch sử playback. Chưa phải production 1.0.0.
+Hệ thống karaoke Host Windows/Linux và Android TV Box/Remote **0.4.0 preview** qua LAN, giao diện tiếng Việt. Tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Điện thoại vào bằng QR/mã có quyền điều khiển và chèn ngay. TV Host preview có chức năng phòng/hàng chờ/phát cốt lõi, chưa đầy đủ library/fair/backup của desktop. Chưa phải production 1.0.0.
 
 **Android 0.3.1 (30/11):** sửa lỗi WebView cũ chặn tìm bài, điều khiển cố định trên thanh điều hướng và nút Chèn bài trong Hàng chờ. Chỉ cập nhật APK; tương thích Host 0.3.0. [Hướng dẫn và bản cài](docs/releases/0.3.1-android.md).
 
@@ -38,9 +37,9 @@ Hệ thống karaoke Windows Host và Android Remote **0.3.3** qua LAN, giao di�
 
 ## Điều kiện phát triển
 
-Node.js LTS tương thích với dependency lockfile, Git; Flutter và Android SDK cho Android. Không cần API key. Internet và một phiên Windows có GUI cần thiết để kiểm chứng playback Electron. Android/HDMI cần thiết bị thực để nghiệm thu.
+Node.js >=24 tương thích lockfile, Git; Flutter và Android SDK cho Android. Không cần API key. Internet và phiên Windows/Linux có GUI cần thiết để kiểm chứng playback Electron. Android TV Box/HDMI cần thiết bị thực để nghiệm thu.
 
-## Chạy Windows Host từ source
+## Chạy desktop Host từ source (Windows/Linux)
 
 Yêu cầu Node.js >=24 và npm. Tại thư mục gốc:
 
@@ -62,7 +61,7 @@ node .local-tools/npm/package/bin/npm-cli.js start
 
 `npm run test:desktop` chạy Playwright trên Electron thật, tạo kết quả JSON và ảnh trong `artifacts/desktop-*`. Kiểm thử này cần GUI/Internet để thử YouTube; kết quả có giới hạn được ghi rõ. `npm run package:win` tạo NSIS/portable x64 trong `releases` sau build, cần tải công cụ đóng gói lần đầu. Có script không đồng nghĩa artifact đã được tạo hoặc cài thử.
 
-Android: đã có [development APK 0.3.0](releases/ATFUTA-Karaoke-Remote-v0.3.0-development.apk) cho Android 7.0 trở lên. Analyzer, 23 tests, native build và kiểm tra class plugin trong DEX PASS; **Android 11/camera/LAN vật lý cần kiểm thử lại**. Xem [cách cập nhật](docs/releases/0.3.0.md) hoặc [build từ source](apps/android/README.md).
+Linux: `npm run package:linux` trên Linux tạo AppImage/DEB x64; CI có smoke Electron thật. Android 0.4.0: analyzer, 46 tests, native build/chữ ký/DEX PASS local; mục tiêu nghiệm thu TV Box Android 10 trở lên. Xem [hướng dẫn đa nền tảng](docs/user-guide/MULTIPLATFORM-HOST.md) và [build Android từ source](apps/android/README.md).
 
 ## Dùng ngay khi chưa có API Key
 
@@ -80,4 +79,4 @@ Không tải xuống video/audio, bỏ quảng cáo hoặc che khuất player Yo
 
 MVP LAN nếu dùng HTTP chỉ phù hợp mạng Wi-Fi tin cậy, vì token có thể bị nghe lén. Không expose Host ra Internet và không tự mở cổng router/firewall. Không đưa key vào source, Android, QR hoặc log.
 
-APK 0.1.0 đã xác nhận thiếu plugin native và bị thay thế. Dùng 0.3.0 cho cả Host/Remote theo [hướng dẫn phát hành](docs/releases/0.3.0.md); đây vẫn là development, chưa production 1.0.0.
+APK 0.1.0 đã xác nhận thiếu plugin native và bị thay thế. Dùng 0.4.0 cho TV Host và điện thoại theo [hướng dẫn phát hành](docs/releases/0.4.0.md); đây vẫn là preview, chưa production 1.0.0.

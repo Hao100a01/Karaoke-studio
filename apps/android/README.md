@@ -1,4 +1,6 @@
-# ATFUTA Remote 0.3 — Android development build
+# ATFUTA Karaoke 0.4 — Android TV Host và Remote preview
+
+**0.4.0/code 6:** APK dùng chung cho TV Box và điện thoại. TV chọn **Mở phòng trên TV Box / thiết bị này**, điện thoại quét QR/nhập mã để chọn/chèn bài và điều khiển. Server Dart/SQLite chạy trong APK, không cần PC/Termux; giữ app Host ở phía trước. Điện thoại cần APK 0.4 để dùng polling TV Host; vẫn tương thích Host desktop. Analyzer 0 issue, 46 tests, debug build/signature/native SQLite/WebView DEX PASS local. Mục tiêu nghiệm thu Android 10+; chưa có bằng chứng TV Box/HDMI/YouTube vật lý. [Hướng dẫn](../../docs/user-guide/MULTIPLATFORM-HOST.md) · [Release](../../docs/releases/0.4.0.md). Các phần phiên bản bên dưới giữ lại làm lịch sử.
 
 **0.3.3:** bỏ nút Bài trước. Cập nhật cùng Host 0.3.3 để chỉ phát tiến và ngừng ghi lịch sử bài đã phát. [APK/bản Windows](../../docs/releases/0.3.3.md). Các ghi chú phiên bản dưới đây là lịch sử.
 

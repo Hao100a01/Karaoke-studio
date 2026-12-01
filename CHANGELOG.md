@@ -2,6 +2,8 @@
 
 ## 0.4.0 multiplatform preview — 01/12/2026
 
+- CI cuối 46604397763 tại b18b044: Windows/Linux/Android SUCCESS. Root 42 tests, Flutter 46 tests/analyzer/build/chữ ký/native SQLite PASS; artifact provenance ghi trong manifest. APK có Wi-Fi tùy chọn cho Ethernet-only TV và tự dò lại transport nếu TV offline khi mở điện thoại.
+
 - Host Linux x64: AppImage/DEB, CI Ubuntu và kiểm thử Electron native startup/pairing/queue/window.
 - APK thêm chế độ TV Box Host độc lập: HTTP Dart/SQLite, QR/mã một lần, quyền admin ngay sau pairing, hàng chờ/thêm/xóa/chèn và player forward-only. Không cần Termux/PC/API key.
 - Điện thoại nhận transport polling từ health; desktop giữ Socket.IO. Dùng APK 0.4.0 ở cả TV và điện thoại.
