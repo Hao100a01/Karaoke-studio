@@ -1,10 +1,19 @@
 # ATFUTA Karaoke Studio
 
+## Tải bản 0.3.3 development
+
+- [Windows Portable x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Portable-v0.3.3-x64.exe)
+- [Windows Setup x64](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Setup-v0.3.3-x64.exe)
+- [Android APK](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Remote-v0.3.3-development.apk)
+- [Source ZIP](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/ATFUTA-Karaoke-Studio-Source-v0.3.3.zip) · [SHA256](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.3.3/SHA256SUMS-v0.3.3.txt)
+
+Cập nhật cả Host và APK 0.3.3. Đây là bản phát triển; Windows chưa ký production và APK ký Android Debug. Xem [release notes](docs/releases/0.3.3.md).
+
 **Hiện tại 0.3.3:** bỏ Bài trước và lịch sử đã phát, chỉ phát tiến theo hàng chờ. [Cập nhật Windows + Android](docs/releases/0.3.3.md). Audit còn 4 vấn đề mở; AUD-02 đã loại khỏi phạm vi theo yêu cầu. Xem [audit baseline](docs/testing/PROJECT-AUDIT-2026-11-30.md) và [công việc ưu tiên](TASKS.md).
 
 **Your Music. Your Party. Your Karaoke.**
 
-Hệ thống karaoke Windows Host **0.3.2** và Android Remote **0.3.1** qua LAN, giao diện tiếng Việt. Tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Điện thoại vào bằng QR/mã có quyền điều khiển và chèn ngay. Chưa phải production 1.0.0. Xem [bản Host mới](docs/releases/0.3.2-host.md).
+Hệ thống karaoke Windows Host và Android Remote **0.3.3** qua LAN, giao diện tiếng Việt. Tìm trên YouTube trong ứng dụng: chạm bài → tự thêm hàng chờ → đóng trình chọn. Điện thoại vào bằng QR/mã có quyền điều khiển và chèn ngay. Chỉ phát tiến theo hàng chờ, không có Bài trước/lịch sử playback. Chưa phải production 1.0.0.
 
 **Android 0.3.1 (30/11):** sửa lỗi WebView cũ chặn tìm bài, điều khiển cố định trên thanh điều hướng và nút Chèn bài trong Hàng chờ. Chỉ cập nhật APK; tương thích Host 0.3.0. [Hướng dẫn và bản cài](docs/releases/0.3.1-android.md).
 
