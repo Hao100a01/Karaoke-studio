@@ -45,20 +45,23 @@ class RemoteController extends Notifier<RemoteState> {
   io.Socket? _socket;
   Timer? _poll;
   Timer? _transportRetry;
-  bool _polling = false;
-  bool _syncing = false;
+  int _inFlight = 0;
+  int _request = 0;
+  int _lastResult = 0;
+  bool _pendingEvent = false;
+  Timer? _events;
   bool _disposed = false;
 
   @override
   RemoteState build() {
-    ref.onDispose(() { _disposed = true; _poll?.cancel(); _transportRetry?.cancel(); _socket?.dispose(); _api?.close(force: true); });
+    ref.onDispose(() { _disposed = true; _events?.cancel(); _poll?.cancel(); _transportRetry?.cancel(); _socket?.dispose(); _api?.close(force: true); });
     return const RemoteState();
   }
 
   Future<void> restore() async {
     try {
       final raw = await _storage.read();
-      if (raw == null || _disposed) return;
+      if (raw == null || _disposed || state.busy || state.connection != null) return;
       final connection = SavedConnection.fromJson(jsonDecode(raw) as Json);
       activateConnection(connection);
     } catch (_) {
@@ -124,6 +127,9 @@ class RemoteController extends Notifier<RemoteState> {
 
   @protected
   void activateConnection(SavedConnection connection, {String? notice}) {
+    _events?.cancel();
+    _pendingEvent = false;
+    _inFlight = 0;
     _socket?.dispose();
     _socket = null;
     _transportRetry?.cancel();
@@ -131,7 +137,7 @@ class RemoteController extends Notifier<RemoteState> {
     _api = _apiFactory('${connection.baseUrl}/api/v1');
     _api!.options.headers['Authorization'] = 'Bearer ${connection.token}';
     state = RemoteState(connection: connection, notice: notice);
-    _poll?.cancel(); _polling = false;
+    _poll?.cancel();
     unawaited(_configureTransport(connection));
   }
 
@@ -141,9 +147,8 @@ class RemoteController extends Notifier<RemoteState> {
       final response = await api!.get<Json>('/health');
       if (_disposed || !identical(api, _api)) return;
       if (response.data?['realtime'] == 'polling') {
-        _polling = true;
         _poll = Timer.periodic(const Duration(seconds: 1), (_) {
-          if (!_syncing) unawaited(sync());
+          if (_inFlight == 0) unawaited(sync());
         });
         await sync(); return;
       }
@@ -160,36 +165,56 @@ class RemoteController extends Notifier<RemoteState> {
       .setAuth({'token': connection.token}).enableReconnection()
       .setReconnectionDelay(1000).setReconnectionDelayMax(10000).build());
     _socket = socket;
+    // A WebSocket interruption does not imply that LAN commands are unavailable.
+    _poll = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (_inFlight == 0 && (!socket.connected || !state.connected)) unawaited(sync());
+    });
     socket.onConnect((_) {
       if (_disposed || _socket != socket) return;
-      state = state.copy(connected: true);
-      unawaited(sync());
+      _scheduleSync();
     });
     socket.onDisconnect((_) {
-      if (!_disposed && _socket == socket) state = state.copy(connected: false,
-        error: 'Mất kết nối. Đang tự động kết nối lại…');
+      if (!_disposed && _socket == socket) _scheduleSync();
     });
     socket.onConnectError((_) {
-      if (!_disposed && _socket == socket) state = state.copy(connected: false,
-        error: 'Không kết nối được máy chủ. Kiểm tra Wi-Fi hoặc tham gia lại nếu mã đã hết hạn.');
+      if (!_disposed && _socket == socket && state.connected) _scheduleSync();
     });
     for (final event in ['state:sync', 'queue:updated', 'player:state', 'device:updated']) {
-      socket.on(event, (_) { if (!_disposed && _socket == socket) unawaited(sync()); });
+      socket.on(event, (_) { if (!_disposed && _socket == socket) _scheduleSync(); });
     }
     socket.connect();
+    unawaited(sync());
+  }
+
+  void _scheduleSync() {
+    if (_events?.isActive == true) return;
+    _events = Timer(const Duration(milliseconds: 120), () {
+      if (_inFlight > 0) {
+        _pendingEvent = true;
+      } else {
+        unawaited(sync());
+      }
+    });
+  }
+
+  void resumeRoom() {
+    if (_disposed || state.connection == null || _api == null) return;
+    final socket = _socket;
+    if (socket != null && !socket.connected) socket.connect();
     unawaited(sync());
   }
 
   Future<void> sync() async {
     final api = _api;
     if (api == null) return;
-    _syncing = true;
+    _inFlight++;
+    final request = ++_request;
     final connection = state.connection;
     bool isCurrentConnection() => !_disposed && identical(api, _api) &&
       identical(connection, state.connection);
     try {
       final response = await api.get<Json>('/state');
-      if (!isCurrentConnection()) return;
+      if (!isCurrentConnection() || request < _lastResult) return;
       final snapshot = RoomSnapshot.fromJson(response.data!);
       final previous = state.snapshot;
       if (snapshot.revision < previous.revision) return;
@@ -197,12 +222,24 @@ class RemoteController extends Notifier<RemoteState> {
       final previousVersion = previous.stateVersion;
       if (previousVersion != null &&
           (snapshot.stateVersion == null || snapshot.stateVersion! < previousVersion)) return;
-      state = state.copy(snapshot: snapshot, connected: _polling ? true : null);
+      _lastResult = request;
+      state = state.copy(snapshot: snapshot, connected: true);
     } on DioException catch (error) {
-      if (isCurrentConnection()) state = state.copy(connected: _polling ? false : null, error: _message(error));
+      if (isCurrentConnection() && request > _lastResult) {
+        _lastResult = request;
+        state = state.copy(connected: false, error: _message(error));
+      }
     } catch (_) {
-      if (isCurrentConnection()) state = state.copy(error: 'Máy chủ trả dữ liệu không tương thích.');
-    } finally { _syncing = false; }
+      if (isCurrentConnection() && request > _lastResult) {
+        _lastResult = request;
+        state = state.copy(error: 'Máy chủ trả dữ liệu không tương thích.');
+      }
+    } finally {
+      if (isCurrentConnection() && --_inFlight == 0 && _pendingEvent) {
+        _pendingEvent = false;
+        _scheduleSync();
+      }
+    }
   }
 
   Future<Song> video(String videoId) async {
@@ -246,8 +283,9 @@ class RemoteController extends Notifier<RemoteState> {
   }
 
   Future<void> disconnect() async {
+    _events?.cancel();
     _transportRetry?.cancel(); _transportRetry = null;
-    _poll?.cancel(); _poll = null; _polling = false;
+    _poll?.cancel(); _poll = null;
     _socket?.dispose(); _socket = null;
     _api?.close(force: true); _api = null;
     try { await _storage.clear(); } catch (_) { /* Session is still removed from memory. */ }
@@ -261,7 +299,7 @@ class RemoteController extends Notifier<RemoteState> {
       case 409: return 'Danh sách vừa thay đổi. Hãy thử lại.';
       case 429: return 'Quá nhiều yêu cầu. Hãy đợi một chút.';
       case 503: return 'Máy chủ chưa cấu hình YouTube hoặc dịch vụ chưa sẵn sàng.';
-      default: return 'Không hoàn tất yêu cầu. Kiểm tra máy chủ và kết nối Wi-Fi.';
+      default: return 'Chưa liên lạc được với máy chủ. Đang thử lại…';
     }
   }
 }

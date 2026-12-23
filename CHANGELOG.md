@@ -1,5 +1,11 @@
 # Changelog
 
+## Android 0.4.3 · Bản thử nghiệm
+
+- Remote kiểm tra lại phòng khi quay lại ứng dụng, gộp sự kiện Windows, bỏ qua lỗi đồng bộ cũ và dùng HTTP dự phòng khi Socket.IO gián đoạn.
+
+- Tablet có sáu lối tắt tìm theo thể loại, bộ lọc bài của tôi và đánh dấu bài hát tiếp theo trong hàng chờ chung.
+
 ## Android 0.4.2 · Bản thử nghiệm
 
 - Android Remote trên tablet có thanh điều khiển lớn kèm nhãn, trang chủ thích ứng một hoặc hai cột và lối tắt tìm bài.

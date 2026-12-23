@@ -30,6 +30,20 @@ class _QueueActionsState extends ConsumerState<QueueActions> {
   Widget build(BuildContext context) {
     final remote = ref.watch(remoteProvider);
     final mine = widget.item.deviceId == remote.connection?.deviceId;
+    if (MediaQuery.sizeOf(context).shortestSide >= 600) {
+      return Wrap(spacing: 10, runSpacing: 8, children: [
+        if (remote.snapshot.queue.isNotEmpty && remote.snapshot.queue.first.id != widget.item.id)
+          FilledButton.tonalIcon(onPressed: remote.canControl && !_busy ? () => _run(true) : null,
+            icon: const Icon(Icons.playlist_play_rounded, size: 26),
+            label: const Text('Chèn bài', style: TextStyle(fontSize: 17))),
+        if (mine || remote.canControl) IconButton.filledTonal(
+          tooltip: 'Xóa khỏi hàng chờ',
+          style: IconButton.styleFrom(minimumSize: const Size.square(52),
+            foregroundColor: const Color(0xffffb6bc), backgroundColor: const Color(0xff442937)),
+          onPressed: remote.connected && !_busy ? () => _run(false) : null,
+          icon: const Icon(Icons.delete_outline_rounded)),
+      ]);
+    }
     return Wrap(spacing: 8, children: [
       TextButton.icon(onPressed: remote.canControl && !_busy ? () => _run(true) : null,
         style: TextButton.styleFrom(minimumSize: const Size(48, 48)),

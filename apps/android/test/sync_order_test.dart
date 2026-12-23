@@ -54,6 +54,35 @@ Json _snapshot(int version, int revision, String role, String itemId) => {
 };
 
 void main() {
+  test('a late timeout cannot disconnect a room refreshed on resume', () async {
+    final adapter = _ControlledAdapter();
+    final api = Dio(BaseOptions(baseUrl: _connection.baseUrl))..httpClientAdapter = adapter;
+    final container = ProviderContainer(overrides: [remoteProvider.overrideWith(() => _ConnectedController(api))]);
+    addTearDown(container.dispose);
+    final controller = container.read(remoteProvider.notifier);
+    final old = controller.sync();
+    await adapter.waitForCount(1);
+    controller.resumeRoom();
+    await adapter.waitForCount(2);
+    adapter.complete(1, _snapshot(3, 2, 'admin', 'new'));
+    await Future<void>.delayed(Duration.zero);
+    adapter.requests.first.completeError(DioException(requestOptions: adapter.options.first,
+      type: DioExceptionType.receiveTimeout));
+    await old;
+    expect(container.read(remoteProvider).error, isNull);
+    expect(container.read(remoteProvider).canControl, isTrue);
+    final lost = controller.sync();
+    await adapter.waitForCount(3);
+    adapter.requests.last.completeError(DioException(requestOptions: adapter.options.last,
+      type: DioExceptionType.connectionError));
+    await lost;
+    expect(container.read(remoteProvider).connected, isFalse);
+    final retry = controller.sync();
+    await adapter.waitForCount(4);
+    adapter.complete(3, _snapshot(3, 2, 'admin', 'new'));
+    await retry;
+    expect(container.read(remoteProvider).canControl, isTrue);
+  });
   test('insert next sends selected queue ID with revision, then synchronizes host state', () async {
     final adapter = _ControlledAdapter();
     final api = Dio(BaseOptions(baseUrl: _connection.baseUrl))..httpClientAdapter = adapter;

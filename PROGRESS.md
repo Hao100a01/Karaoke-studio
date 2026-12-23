@@ -1,5 +1,9 @@
 # Tiến độ và bằng chứng
 
+Remote · Flutter analyze sạch, 50 kiểm thử đạt, gồm lỗi hết hạn trả về muộn trong sync_order_test.dart. Người dùng xác nhận điểm truy cập Wi-Fi gặp sự cố. Chưa kiểm thử bản sửa trên tablet thật.
+
+Tablet Music · Flutter analyze sạch, 49 kiểm thử đạt. Ảnh giao diện thử nghiệm trong apps/android/.artifacts/ với tiền tố search- và waiting- ở chiều rộng 600, 800 và 1280 dp. Chưa kiểm tra YouTube trên tablet thật.
+
 Tablet Remote · Flutter analyze sạch, 49 kiểm thử đạt. Ảnh từ remote_layout_test.dart tại apps/android/.artifacts/tablet-{600,800,1280}.png dùng dữ liệu giả lập. Chưa thử tablet thật.
 
 **01/12/2026 — đã công bố [APK vá 0.4.1](https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.1).** CI46662535326 tại code7c11454 PASS cả Windows/Linux/Android. Tag/source ZIP1166d11, 4 asset được đối chiếu SHA-256 GitHub khớp local. [Bằng chứng công bố](docs/testing/evidence/0.4.1-android/github-release.json). Cập nhật thiết bị làm chủ phòng và quét QR lại; điện thoại/desktop0.4.0 vẫn tương thích. Nghiệm thu lại lỗi mã2 trên Android người dùng vẫn NOT_VERIFIED.

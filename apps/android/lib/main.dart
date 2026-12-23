@@ -9,6 +9,7 @@ import 'scanner_screen.dart';
 import 'youtube_browser.dart';
 import 'persistent_controls.dart';
 import 'queue_actions.dart';
+import 'tablet_music.dart';
 import 'host/host_screen.dart';
 
 void main() {
@@ -46,13 +47,14 @@ class RemoteShell extends ConsumerStatefulWidget {
   ConsumerState<RemoteShell> createState() => _RemoteShellState();
 }
 
-class _RemoteShellState extends ConsumerState<RemoteShell> {
+class _RemoteShellState extends ConsumerState<RemoteShell> with WidgetsBindingObserver {
   int _tab = 0;
   String? _sharedQuery;
   static const _share = MethodChannel('studio.atfuta/share');
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future<void>.microtask(() => ref.read(remoteProvider.notifier).restore());
     _share.setMethodCallHandler((call) async {
       if (call.method == 'sharedText' && call.arguments is String) {
@@ -80,19 +82,27 @@ class _RemoteShellState extends ConsumerState<RemoteShell> {
   }
 
   @override
-  void dispose() { _share.setMethodCallHandler(null); super.dispose(); }
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.read(remoteProvider.notifier).resumeRoom();
+  }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _share.setMethodCallHandler(null);
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     final remote = ref.watch(remoteProvider);
     if (remote.connection == null) return const ConnectionScreen();
     final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
     final pages = [HomeScreen(openTab: (index) => setState(() => _tab = index)), SearchScreen(key: ValueKey(_sharedQuery), initialQuery: _sharedQuery),
-      const QueueScreen(), const ProfileScreen()];
+      QueueScreen(onSearch: () => setState(() => _tab = 1)), const ProfileScreen()];
     return Scaffold(
       appBar: AppBar(title: const Text('ATFUTA / Remote'), actions: [
-        Tooltip(message: remote.connected ? 'Đã kết nối' : 'Đang kết nối lại',
+        Tooltip(message: remote.connected ? 'Đã kết nối với phòng' : 'Đang kết nối lại với phòng',
           child: Padding(padding: const EdgeInsets.all(16),
-            child: Icon(remote.connected ? Icons.wifi : Icons.wifi_off))),
+            child: Icon(remote.connected ? Icons.link : Icons.link_off))),
       ]),
       body: SafeArea(child: Column(children: [
         if (remote.notice != null) Padding(padding: const EdgeInsets.all(12),
@@ -371,6 +381,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final connected = ref.watch(remoteProvider).connected;
     final directId = youtubeVideoId(_query.text);
+    if (MediaQuery.sizeOf(context).shortestSide >= 600) {
+      return TabletSearch(controller: _query, browse: _browseYoutube,
+        add: connected && directId != null && !_adding.contains(directId) ? _addDirect : null,
+        changed: () => setState(() {}));
+    }
     return ListView(padding: const EdgeInsets.all(16), children: [
       TextField(controller: _query, maxLength: 150,
         onChanged: (_) => setState(() {}), onSubmitted: (_) => _browseYoutube(),
@@ -394,11 +409,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 class QueueScreen extends ConsumerWidget {
-  const QueueScreen({super.key});
+  const QueueScreen({super.key, required this.onSearch});
+  final VoidCallback onSearch;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(remoteProvider);
     final queue = state.snapshot.queue;
+    if (MediaQuery.sizeOf(context).shortestSide >= 600) {
+      return TabletQueue(queue: queue, device: state.connection?.deviceId,
+        onSearch: onSearch, refresh: () => ref.read(remoteProvider.notifier).sync());
+    }
     if (queue.isEmpty) return const Center(child: Text('Hàng chờ đang trống. Hãy chọn bài đầu tiên.'));
     return RefreshIndicator(onRefresh: () => ref.read(remoteProvider.notifier).sync(),
       child: ListView.builder(itemCount: queue.length, itemBuilder: (context, index) {
@@ -424,7 +444,7 @@ class ProfileScreen extends ConsumerWidget {
       const SizedBox(height: 24),
       ListTile(title: const Text('Máy chủ'), subtitle: Text(connection.baseUrl)),
       ListTile(title: const Text('Quyền'), subtitle: Text(state.currentRole == 'guest' ? 'Khách' : 'Quản trị')),
-      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.2 · Bản phát triển chưa nghiệm thu')),
+      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.3 · Bản phát triển chưa nghiệm thu')),
       const SizedBox(height: 24),
       OutlinedButton.icon(onPressed: () => ref.read(remoteProvider.notifier).disconnect(),
         icon: const Icon(Icons.logout), label: const Text('Rời phòng và xóa phiên kết nối')),
