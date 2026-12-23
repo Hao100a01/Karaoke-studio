@@ -1,5 +1,9 @@
 # Changelog
 
+## Android 0.4.2 · Bản thử nghiệm
+
+- Android Remote trên tablet có thanh điều khiển lớn kèm nhãn, trang chủ thích ứng một hoặc hai cột và lối tắt tìm bài.
+
 ## Android 0.4.1 — 01/12/2026
 
 - Đã công bố GitHub prerelease v0.4.1 với 4 asset/digest xác minh; CI46662535326 PASS cả ba job. Android vật lý sau vá cần người dùng xác nhận lại.

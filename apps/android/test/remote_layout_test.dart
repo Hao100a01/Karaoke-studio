@@ -62,6 +62,25 @@ void main() {
       }
     }
   });
+  for (final size in [const Size(800,1280),const Size(1280,800),const Size(600,960)]) {
+    testWidgets('tablet controls $size', (tester) async {
+      final remote = FakeRemote();
+      await mount(tester,remote,size);
+      await capture(tester,'tablet-${size.width.toInt()}');
+      for (final label in ['Phát lại','Tạm dừng','Bài tiếp','Dừng']) {
+        final button = find.widgetWithText(FilledButton,label);
+        expect(tester.getSize(button).height,greaterThanOrEqualTo(96));
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+      expect(remote.actions,['replay','pause','next','stop']);
+      await tester.tap(find.text('Tìm bài hát'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchScreen),findsOneWidget);
+      expect(find.text('Bài tiếp'),findsOneWidget);
+      expect(tester.takeException(),isNull);
+    });
+  }
   testWidgets('controls stay above four-tab navigation across screens and insert uses selected queue identity', (tester) async {
     final remote = FakeRemote();
     await mount(tester, remote, const Size(375, 667));

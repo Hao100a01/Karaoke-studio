@@ -1,5 +1,7 @@
 # Checklist công việc hiện tại
 
+- [ ] TABLET-REMOTE (TESTING) Kiểm tra trên tablet thật khi xoay máy và mất Wi-Fi. Bốn nút cao tối thiểu 96 dp phải giữ nguyên vị trí khi chuyển tab.
+
 - [x] TV-EMPTY-PLAYER-041-SW (DONE): phòng trống không iframe, chặn ID sai, YouTube thật trên Electron tăng tiến độ; APK 0.4.1/analyzer/46 tests/chữ ký/DEX PASS; CI 46662535326 cả ba job SUCCESS. GitHub v0.4.1 công khai, 4 asset/digest khớp.
 - [ ] TV-EMPTY-PLAYER-041-DEVICE (NOT_VERIFIED): xác nhận lỗi mã 2 đã hết trên Android/WebView của người dùng sau khi cài đè 0.4.1 và chọn bài thật.
 

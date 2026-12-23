@@ -85,7 +85,8 @@ class _RemoteShellState extends ConsumerState<RemoteShell> {
   Widget build(BuildContext context) {
     final remote = ref.watch(remoteProvider);
     if (remote.connection == null) return const ConnectionScreen();
-    final pages = [const HomeScreen(), SearchScreen(key: ValueKey(_sharedQuery), initialQuery: _sharedQuery),
+    final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+    final pages = [HomeScreen(openTab: (index) => setState(() => _tab = index)), SearchScreen(key: ValueKey(_sharedQuery), initialQuery: _sharedQuery),
       const QueueScreen(), const ProfileScreen()];
     return Scaffold(
       appBar: AppBar(title: const Text('ATFUTA / Remote'), actions: [
@@ -104,13 +105,17 @@ class _RemoteShellState extends ConsumerState<RemoteShell> {
       ])),
       bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
         const PersistentControls(),
-        NavigationBar(selectedIndex: _tab,
+        NavigationBarTheme(data: tablet ? const NavigationBarThemeData(
+          backgroundColor: Color(0xff171724), indicatorColor: Color(0xff5936a4),
+          height: 88, iconTheme: WidgetStatePropertyAll(IconThemeData(size: 30)),
+          labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 16, fontWeight: FontWeight.w600)))
+          : NavigationBarTheme.of(context), child: NavigationBar(selectedIndex: _tab,
         onDestinationSelected: (index) => setState(() => _tab = index), destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Trang chủ'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Tìm bài'),
           NavigationDestination(icon: Icon(Icons.queue_music), label: 'Hàng chờ'),
           NavigationDestination(icon: Icon(Icons.person_outline), label: 'Cá nhân'),
-        ]),
+        ])),
       ]),
     );
   }
@@ -247,11 +252,61 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
 }
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.openTab});
+  final ValueChanged<int> openTab;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(remoteProvider);
     final player = state.snapshot.player;
+    if (MediaQuery.sizeOf(context).shortestSide >= 600) {
+      final queue = state.snapshot.queue;
+      final song = player.current;
+      final wide = MediaQuery.sizeOf(context).width >= 960;
+      final now = Container(
+        padding: const EdgeInsets.all(26),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(colors: [Color(0xff43267f),Color(0xff212352)],end: Alignment.bottomRight)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+          Row(children: [
+            const Icon(Icons.graphic_eq_rounded,color: Color(0xff8bffdc),size: 30),
+            const SizedBox(width: 10),
+            Expanded(child: Text(song == null ? 'SẴN SÀNG' : switch (player.state) {
+              'PLAYING' => 'ĐANG PHÁT', 'PAUSED' => 'TẠM DỪNG', _ => 'BÀI HIỆN TẠI'},
+              style: const TextStyle(letterSpacing: 1.6,fontWeight: FontWeight.bold,color: Color(0xff8bffdc)))),
+          ]),
+          const SizedBox(height: 22),
+          Text(song?.title ?? 'Chọn bài để bắt đầu',maxLines: 3,overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 28,height: 1.22,fontWeight: FontWeight.bold)),
+          if (song != null && song.channel.isNotEmpty) Text(song.channel,style: const TextStyle(fontSize: 17)),
+          const SizedBox(height: 24),
+          FilledButton.icon(onPressed: () => openTab(1),icon: const Icon(Icons.search,size: 26),
+            label: const Text('Tìm bài hát',style: TextStyle(fontSize: 18,fontWeight: FontWeight.bold))),
+        ]));
+      final upcoming = Material(color: const Color(0xff191925),borderRadius: BorderRadius.circular(24),
+        child: Padding(padding: const EdgeInsets.all(12),child: Column(children: [
+          ListTile(onTap: () => openTab(2),leading: const Icon(Icons.queue_music,size: 30),
+            title: Text('Hàng chờ (${queue.length})',style: const TextStyle(fontSize: 21,fontWeight: FontWeight.bold)),
+            trailing: const Icon(Icons.chevron_right)),
+          const Divider(),
+          if (queue.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 28),child: Column(children: [
+            const Icon(Icons.library_music_outlined,size: 44,color: Color(0xffc1adff)),
+            const SizedBox(height: 12),
+            const Text('Chưa có bài trong hàng chờ',textAlign: TextAlign.center,style: TextStyle(fontSize: 18)),
+            TextButton(onPressed: () => openTab(1),child: const Text('Thêm bài hát')),
+          ])),
+          for (final (index,item) in queue.take(5).indexed)
+            ListTile(onTap: () => openTab(2),leading: CircleAvatar(child: Text('${index+1}')),
+              title: Text(item.song.title,maxLines: 2,overflow: TextOverflow.ellipsis,style: const TextStyle(fontSize: 18)),
+              subtitle: Text(item.requestedBy)),
+        ])));
+      return ListView(padding: const EdgeInsets.all(24),children: [
+        Text('Chào ${state.connection!.name}',style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 18),
+        if (wide) Row(crossAxisAlignment: CrossAxisAlignment.start,children: [
+          Expanded(child: now),const SizedBox(width: 20),Expanded(child: upcoming),
+        ]) else ...[now,const SizedBox(height: 20),upcoming],
+      ]);
+    }
     return ListView(padding: const EdgeInsets.all(24), children: [
       Text('Chào ${state.connection!.name}', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 24),
@@ -369,7 +424,7 @@ class ProfileScreen extends ConsumerWidget {
       const SizedBox(height: 24),
       ListTile(title: const Text('Máy chủ'), subtitle: Text(connection.baseUrl)),
       ListTile(title: const Text('Quyền'), subtitle: Text(state.currentRole == 'guest' ? 'Khách' : 'Quản trị')),
-      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.1 · Bản phát triển chưa nghiệm thu')),
+      const ListTile(title: Text('Phiên bản'), subtitle: Text('0.4.2 · Bản phát triển chưa nghiệm thu')),
       const SizedBox(height: 24),
       OutlinedButton.icon(onPressed: () => ref.read(remoteProvider.notifier).disconnect(),
         icon: const Icon(Icons.logout), label: const Text('Rời phòng và xóa phiên kết nối')),

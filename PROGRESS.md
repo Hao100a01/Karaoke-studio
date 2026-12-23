@@ -1,5 +1,7 @@
 # Tiến độ và bằng chứng
 
+Tablet Remote · Flutter analyze sạch, 49 kiểm thử đạt. Ảnh từ remote_layout_test.dart tại apps/android/.artifacts/tablet-{600,800,1280}.png dùng dữ liệu giả lập. Chưa thử tablet thật.
+
 **01/12/2026 — đã công bố [APK vá 0.4.1](https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.1).** CI46662535326 tại code7c11454 PASS cả Windows/Linux/Android. Tag/source ZIP1166d11, 4 asset được đối chiếu SHA-256 GitHub khớp local. [Bằng chứng công bố](docs/testing/evidence/0.4.1-android/github-release.json). Cập nhật thiết bị làm chủ phòng và quét QR lại; điện thoại/desktop0.4.0 vẫn tương thích. Nghiệm thu lại lỗi mã2 trên Android người dùng vẫn NOT_VERIFIED.
 
 **01/12/2026 — Android 0.4.1 player trống (SOFTWARE PASS / Android thực NOT_VERIFIED).** Chỉ tạo player sau khi có Video ID hợp lệ, truyền ID vào constructor, chặn nút phát rỗng. Electron baseline tạo iframe rỗng nhưng không tái hiện mã 2 của WebView; bản vá không tạo iframe khi phòng trống và video YouTube thật tăng tiến độ hơn 9 giây sau khi chọn. Root 42 tests, Flutter analyzer/46 tests/build/chữ ký/DEX PASS. APK code 7, desktop giữ 0.4.0. [Chi tiết và giới hạn](docs/releases/0.4.1-android.md), [bằng chứng](docs/testing/evidence/0.4.1-android/). CI snapshot 7c11454 đang chạy; không coi kết quả Electron là xác nhận lỗi Android đã hết.
