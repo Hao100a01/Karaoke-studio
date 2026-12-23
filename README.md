@@ -1,5 +1,7 @@
 # ATFUTA Karaoke Studio
 
+**[Tải APK Android 0.4.3](https://github.com/Hao100a01/Karaoke-studio/releases/download/v0.4.3/ATFUTA-Karaoke-TV-Remote-v0.4.3-development.apk)** · Bản thử nghiệm dùng chung cho tablet, điện thoại và TV Box. Có giao diện [tìm bài](docs/testing/evidence/0.4.3-android/search-1280.png), [hàng chờ](docs/testing/evidence/0.4.3-android/waiting-800.png) trên tablet và cải tiến kết nối phòng. [Chi tiết bản phát hành](https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.3).
+
 **Bản vá Android TV 0.4.1:** sửa khởi tạo player khi phòng trống (người dùng báo YouTube mã 2 ngay lúc mở chủ phòng). [APK/bản vá](https://github.com/Hao100a01/Karaoke-studio/releases/tag/v0.4.1) · [Bằng chứng và giới hạn](docs/releases/0.4.1-android.md). Cập nhật thiết bị làm chủ phòng; điện thoại và desktop 0.4.0 vẫn tương thích. Phần tải 0.4.0 bên dưới dành cho các nền tảng còn lại.
 
 ## Tải bản 0.4.0 multiplatform preview
