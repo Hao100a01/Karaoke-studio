@@ -1,6 +1,6 @@
 <div align="center">
 
-# ATFUTA Karaoke Studio
+# ![ATFUTA Karaoke Studio](docs/images/banner.svg)
 
 [Tiếng Việt](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語**
 
@@ -12,8 +12,6 @@
 
 </div>
 
-![タブレットの選曲画面](docs/testing/evidence/0.4.3-android/search-1280.png)
-
 ## みんなで使える予約リスト
 
 - **曲名や歌手名で検索** — YouTube の検索結果をタップすると、動画がタイトル付きで予約され、選曲画面が自動で閉じます。API キーは不要です。
@@ -21,7 +19,25 @@
 - **参加したらすぐに操作** — スマホから歌い直し、一時停止、スキップ、停止ができます。タブレットではナビゲーションの上に大きな操作ボタンが並びます。
 - **通信が途切れても再接続** — アプリに戻るとルームへの接続を確認します。リアルタイム更新が途切れた場合は HTTP で同期します。
 
-![タブレットの予約リスト](docs/testing/evidence/0.4.3-android/waiting-1280.png)
+## 端末ごとの画面
+
+Android の画面はサンプルデータを使って撮影しました。画像を選ぶと拡大できます。
+
+### Windows · ルーム管理とカラオケ画面の起動
+
+![Windows · ルーム管理とカラオケ画面の起動](docs/images/windows.png)
+
+### Android スマホ
+
+| 再生中 | 選曲 | 予約リスト |
+| :---: | :---: | :---: |
+| ![Android スマホ · 再生中](docs/images/gallery-home-390.png) | ![Android スマホ · 選曲](docs/images/gallery-search-390.png) | ![Android スマホ · 予約リスト](docs/images/gallery-queue-390.png) |
+
+### Android タブレット
+
+| 選曲 | 予約リスト |
+| :---: | :---: |
+| ![タブレットの選曲画面](docs/testing/evidence/0.4.3-android/search-1280.png) | ![Android タブレット · 予約リスト](docs/images/gallery-queue-1280.png) |
 
 <a name="downloads"></a>
 

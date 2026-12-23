@@ -1,6 +1,6 @@
 <div align="center">
 
-# ATFUTA Karaoke Studio
+# ![ATFUTA Karaoke Studio](docs/images/banner.svg)
 
 **Tiếng Việt** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
@@ -12,8 +12,6 @@ Mở phòng karaoke trên máy tính hoặc Android TV Box. Mỗi người dùng
 
 </div>
 
-![Tìm bài trên tablet](docs/testing/evidence/0.4.3-android/search-1280.png)
-
 ## Một hàng chờ cho cả phòng
 
 - **Tìm bài theo tên hoặc ca sĩ** — Chạm vào kết quả YouTube để thêm bài cùng tên video. Cửa sổ chọn bài tự đóng. Bạn không cần khóa API.
@@ -21,7 +19,25 @@ Mở phòng karaoke trên máy tính hoặc Android TV Box. Mỗi người dùng
 - **Điều khiển ngay khi vào phòng** — Phát lại, tạm dừng, chuyển bài hoặc dừng nhạc ngay trên điện thoại. Trên tablet, bốn nút lớn luôn nằm phía trên thanh điều hướng.
 - **Tiếp tục khi mạng trở lại** — Ứng dụng kiểm tra lại phòng khi bạn mở lại app và dùng HTTP dự phòng nếu kênh cập nhật trực tiếp bị gián đoạn.
 
-![Xem hàng chờ trên tablet](docs/testing/evidence/0.4.3-android/waiting-1280.png)
+## Giao diện trên từng thiết bị
+
+Ảnh Android được chụp từ giao diện ứng dụng với dữ liệu minh họa. Bấm vào ảnh để xem ở kích thước lớn.
+
+### Windows · Quản lý phòng và mở màn hình karaoke
+
+![Windows · Quản lý phòng và mở màn hình karaoke](docs/images/windows.png)
+
+### Điện thoại Android
+
+| Đang phát | Tìm bài | Hàng chờ |
+| :---: | :---: | :---: |
+| ![Điện thoại Android · Đang phát](docs/images/gallery-home-390.png) | ![Điện thoại Android · Tìm bài](docs/images/gallery-search-390.png) | ![Điện thoại Android · Hàng chờ](docs/images/gallery-queue-390.png) |
+
+### Tablet Android
+
+| Tìm bài | Hàng chờ |
+| :---: | :---: |
+| ![Tìm bài trên tablet](docs/testing/evidence/0.4.3-android/search-1280.png) | ![Tablet Android · Hàng chờ](docs/images/gallery-queue-1280.png) |
 
 <a name="downloads"></a>
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-# ATFUTA Karaoke Studio
+# ![ATFUTA Karaoke Studio](docs/images/banner.svg)
 
 [Tiếng Việt](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
@@ -12,8 +12,6 @@
 
 </div>
 
-![平板点歌界面](docs/testing/evidence/0.4.3-android/search-1280.png)
-
 ## 全房间共享一份歌单
 
 - **按歌名或歌手搜索** — 轻触 YouTube 搜索结果，视频和标题就会加入歌单，选歌窗口随即关闭。无需 API 密钥。
@@ -21,7 +19,25 @@
 - **进房即可控制播放** — 手机支持重唱、暂停、切歌和停止。平板的四个大按钮固定在导航栏上方。
 - **网络恢复后继续使用** — 回到应用时会重新检查房间连接。实时更新中断时，应用会改用 HTTP 同步。
 
-![平板上的共享歌单](docs/testing/evidence/0.4.3-android/waiting-1280.png)
+## 各设备的应用界面
+
+Android 截图使用示例数据。点击图片可查看大图。
+
+### Windows · 管理房间并打开卡拉 OK 播放窗口
+
+![Windows · 管理房间并打开卡拉 OK 播放窗口](docs/images/windows.png)
+
+### Android 手机
+
+| 正在播放 | 点歌 | 歌单 |
+| :---: | :---: | :---: |
+| ![Android 手机 · 正在播放](docs/images/gallery-home-390.png) | ![Android 手机 · 点歌](docs/images/gallery-search-390.png) | ![Android 手机 · 歌单](docs/images/gallery-queue-390.png) |
+
+### Android 平板
+
+| 点歌 | 歌单 |
+| :---: | :---: |
+| ![平板点歌界面](docs/testing/evidence/0.4.3-android/search-1280.png) | ![Android 平板 · 歌单](docs/images/gallery-queue-1280.png) |
 
 <a name="downloads"></a>
 

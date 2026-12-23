@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 410" width="1440" height="410" role="img" aria-labelledby="title">
+<title id="title">ATFUTA Karaoke Studio</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#0c0c20"/><stop offset=".45" stop-color="#1c1243"/><stop offset=".8" stop-color="#512699"/><stop offset="1" stop-color="#161437"/></linearGradient>
+ <linearGradient id="shine"><stop stop-color="#9777ff"/><stop offset=".38" stop-color="#fff"/><stop offset="1" stop-color="#84ffdf"/></linearGradient>
+ <linearGradient id="metal"><stop stop-color="#211649"/><stop offset=".12" stop-color="#9477ff"/><stop offset=".24" stop-color="#50359e"/><stop offset=".76" stop-color="#100f2e"/><stop offset=".95" stop-color="#523e9e"/><stop offset="1" stop-color="#99fff0"/></linearGradient>
+ <radialGradient id="head" cx=".34" cy=".2" r=".85"><stop stop-color="#f3efff"/><stop offset=".43" stop-color="#9975ff"/><stop offset=".9" stop-color="#31176e"/><stop offset="1" stop-color="#84ffdf"/></radialGradient>
+ <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="#160d36" stroke-width="1.7"/></pattern>
+ <clipPath id="frame"><rect width="1440" height="410" rx="32"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1440" height="410" fill="url(#bg)"/>
+<g fill="none" stroke="url(#shine)" opacity=".38">
+<path d="M-10 333 Q330 470 710 330 T1450 120"/>
+<path d="M-10 339 Q330 464 710 337 T1450 134"/>
+<path d="M-10 345 Q330 458 710 344 T1450 148"/>
+<path d="M-10 351 Q330 452 710 351 T1450 162"/>
+<path d="M-10 357 Q330 446 710 358 T1450 176"/>
+<path d="M-10 363 Q330 440 710 365 T1450 190"/>
+<path d="M-10 369 Q330 434 710 372 T1450 204"/>
+<path d="M-10 375 Q330 428 710 379 T1450 218"/>
+<path d="M-10 381 Q330 422 710 386 T1450 232"/>
+<path d="M-10 387 Q330 416 710 393 T1450 246"/>
+<path d="M-10 393 Q330 410 710 400 T1450 260"/>
+<path d="M-10 399 Q330 404 710 407 T1450 274"/>
+<path d="M-10 405 Q330 398 710 414 T1450 288"/>
+<path d="M-10 411 Q330 392 710 421 T1450 302"/>
+<path d="M-10 417 Q330 386 710 428 T1450 316"/>
+<path d="M-10 423 Q330 380 710 435 T1450 330"/>
+<path d="M-10 429 Q330 374 710 442 T1450 344"/>
+<path d="M-10 435 Q330 368 710 449 T1450 358"/>
+</g>
+<g fill="none" stroke="#d5bfff" stroke-opacity=".22">
+<circle cx="1100" cy="205" r="161"/><circle cx="1100" cy="205" r="187"/><circle cx="1100" cy="205" r="225"/><circle cx="1100" cy="205" r="278"/>
+</g>
+<g fill="#86ffe1"><rect x="735" y="201" width="6" height="8" rx="3" opacity="0.16"/><rect x="749" y="195.5" width="6" height="19" rx="3" opacity="0.20400000000000001"/><rect x="763" y="189" width="6" height="32" rx="3" opacity="0.248"/><rect x="777" y="198.5" width="6" height="13" rx="3" opacity="0.29200000000000004"/><rect x="791" y="192" width="6" height="26" rx="3" opacity="0.33599999999999997"/><rect x="805" y="178" width="6" height="54" rx="3" opacity="0.38"/><rect x="819" y="166" width="6" height="78" rx="3" opacity="0.42400000000000004"/><rect x="833" y="186" width="6" height="38" rx="3" opacity="0.46799999999999997"/><rect x="847" y="194" width="6" height="22" rx="3" opacity="0.512"/><rect x="861" y="187" width="6" height="36" rx="3" opacity="0.5559999999999999"/><rect x="875" y="161" width="6" height="88" rx="3" opacity="0.6"/><rect x="889" y="146.5" width="6" height="117" rx="3" opacity="0.644"/><rect x="903" y="172.5" width="6" height="65" rx="3" opacity="0.6880000000000001"/><rect x="917" y="190" width="6" height="30" rx="3" opacity="0.732"/><rect x="931" y="181.5" width="6" height="47" rx="3" opacity="0.776"/><rect x="945" y="194.5" width="6" height="21" rx="3" opacity="0.82"/><rect x="959" y="199" width="6" height="12" rx="3" opacity="0.864"/><rect x="973" y="193" width="6" height="24" rx="3" opacity="0.908"/><rect x="987" y="201" width="6" height="8" rx="3" opacity="0.952"/><rect x="1210" y="201" width="6" height="8" rx="3" opacity="1"/><rect x="1224" y="195.5" width="6" height="19" rx="3" opacity="0.955"/><rect x="1238" y="189" width="6" height="32" rx="3" opacity="0.91"/><rect x="1252" y="198.5" width="6" height="13" rx="3" opacity="0.865"/><rect x="1266" y="192" width="6" height="26" rx="3" opacity="0.8200000000000001"/><rect x="1280" y="178" width="6" height="54" rx="3" opacity="0.775"/><rect x="1294" y="166" width="6" height="78" rx="3" opacity="0.73"/><rect x="1308" y="186" width="6" height="38" rx="3" opacity="0.685"/><rect x="1322" y="194" width="6" height="22" rx="3" opacity="0.64"/><rect x="1336" y="187" width="6" height="36" rx="3" opacity="0.595"/><rect x="1350" y="161" width="6" height="88" rx="3" opacity="0.55"/><rect x="1364" y="146.5" width="6" height="117" rx="3" opacity="0.505"/><rect x="1378" y="172.5" width="6" height="65" rx="3" opacity="0.45999999999999996"/><rect x="1392" y="190" width="6" height="30" rx="3" opacity="0.41500000000000004"/><rect x="1406" y="181.5" width="6" height="47" rx="3" opacity="0.37"/><rect x="1420" y="194.5" width="6" height="21" rx="3" opacity="0.32500000000000007"/><rect x="1434" y="199" width="6" height="12" rx="3" opacity="0.28"/><rect x="1448" y="193" width="6" height="24" rx="3" opacity="0.235"/><rect x="1462" y="201" width="6" height="8" rx="3" opacity="0.19000000000000006"/></g>
+<path d="M994 334C885 388 1170 344 1190 423" fill="none" stroke="#a590ff" stroke-width="6"/>
+<g transform="translate(1156 134) rotate(39)">
+<path d="M-43 44H43L19 244Q0 253-19 244Z" fill="url(#metal)" stroke="#c9bcff" stroke-width="2"/>
+<rect x="-20" y="240" width="40" height="12" rx="4" fill="url(#shine)"/>
+<circle r="80" fill="url(#head)"/><circle r="80" fill="url(#mesh)" stroke="#ece3ff" stroke-width="2"/>
+<rect x="-84" y="-6" width="168" height="12" rx="6" fill="url(#shine)"/>
+<rect x="-41" y="69" width="82" height="10" rx="4" fill="url(#shine)"/>
+<rect x="-9" y="100" width="18" height="44" rx="9" fill="#110e29" stroke="#9879ed"/><circle cy="111" r="5" fill="#88ffdf"/>
+</g>
+<g fill="white" font-family="Arial,Helvetica,sans-serif">
+<text x="84" y="202" font-size="146" font-weight="900" letter-spacing="4">ATFUTA</text>
+<text x="94" y="274" font-size="43" font-weight="700" letter-spacing="12" fill="#97ffe5">KARAOKE STUDIO</text>
+</g></g></svg>

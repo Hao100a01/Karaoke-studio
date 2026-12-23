@@ -1,6 +1,6 @@
 <div align="center">
 
-# ATFUTA Karaoke Studio
+# ![ATFUTA Karaoke Studio](docs/images/banner.svg)
 
 [Tiếng Việt](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
@@ -12,8 +12,6 @@ Host a karaoke room on a computer or Android TV box. Everyone can use their own 
 
 </div>
 
-![Song search on an Android tablet](docs/testing/evidence/0.4.3-android/search-1280.png)
-
 ## One queue for the whole room
 
 - **Search by song or artist** — Tap a YouTube result to add the video and its title. The picker closes automatically. No API key is required.
@@ -21,7 +19,25 @@ Host a karaoke room on a computer or Android TV box. Everyone can use their own 
 - **Control playback as soon as you join** — Restart, pause, skip or stop from your phone. On tablets, four large controls stay above the navigation bar.
 - **Pick up after a network interruption** — The app checks the room when you return and falls back to HTTP if live updates are interrupted.
 
-![Shared queue on a tablet](docs/testing/evidence/0.4.3-android/waiting-1280.png)
+## Explore the apps
+
+Android screenshots show the app with sample data. Select an image to enlarge it.
+
+### Windows · Manage the room and open the karaoke display
+
+![Windows · Manage the room and open the karaoke display](docs/images/windows.png)
+
+### Android phone
+
+| Now playing | Song search | Queue |
+| :---: | :---: | :---: |
+| ![Android phone · Now playing](docs/images/gallery-home-390.png) | ![Android phone · Song search](docs/images/gallery-search-390.png) | ![Android phone · Queue](docs/images/gallery-queue-390.png) |
+
+### Android tablet
+
+| Song search | Queue |
+| :---: | :---: |
+| ![Song search on an Android tablet](docs/testing/evidence/0.4.3-android/search-1280.png) | ![Android tablet · Queue](docs/images/gallery-queue-1280.png) |
 
 <a name="downloads"></a>
 
